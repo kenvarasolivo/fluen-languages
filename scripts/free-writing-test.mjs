@@ -8,7 +8,21 @@ const compile = async path => ts.transpileModule(await fs.readFile(path, "utf8")
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
 const helpersUrl = url(await compile("lib/free-writing.ts"));
-const { validateParagraph, validateReview, inlineChanges } = await import(helpersUrl);
+const { validateParagraph, validateReview, inlineChanges, writingPrompts } = await import(helpersUrl);
+assert.ok(writingPrompts, "Free writing offers optional starter questions");
+const { languages } = await import(url(await compile("lib/practice.ts")));
+for (const language of languages) {
+  const prompts = writingPrompts[language];
+  assert.ok(prompts.length >= 6, `${language} has varied questions to cycle through`);
+  assert.equal(new Set(prompts.map(prompt => prompt.question)).size, prompts.length);
+  for (const prompt of prompts) {
+    assert.ok(prompt.question.trim() && prompt.english.trim());
+    assert.ok(prompt.question.endsWith("?") && prompt.english.endsWith("?"));
+    if (language === "chinese") assert.ok(!/\p{Script=Han}/u.test(prompt.question));
+  }
+  assert.ok(prompts.some(prompt => /learn/i.test(prompt.english)));
+  assert.ok(prompts.some(prompt => /day/i.test(prompt.english)));
+}
 assert.equal(validateParagraph("  "), false);
 assert.equal(validateParagraph(null), false);
 assert.equal(validateParagraph("a".repeat(6001)), false);
