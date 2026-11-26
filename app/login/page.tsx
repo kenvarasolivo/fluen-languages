@@ -21,7 +21,7 @@ export default function LoginPage() {
   const [destination, setDestination] = useState("/write");
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("next");
-    if (next && ["/write", "/speak", "/words"].includes(next)) setDestination(next);
+    if (next && ["/write", "/free-write", "/speak", "/words"].includes(next)) setDestination(next);
   }, []);
   function changeMode(next: boolean) {
     setSignup(next); setShowPassword(false); setError(""); setNotice("");

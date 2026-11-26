@@ -28,6 +28,7 @@ try {
   // Backup must succeed before cleanup is allowed.
   if (cleanup) await import("./supabase-backup.mjs");
   await query(await fs.readFile("supabase/migrations/202610070001_fluen.sql", "utf8"));
+  await query(await fs.readFile("supabase/migrations/202611260001_free_writing.sql", "utf8"));
   console.log("Fluen tables and per-user access policies applied.");
   if (cleanup) {
     await query(await fs.readFile("supabase/cleanup-legacy.sql", "utf8"));

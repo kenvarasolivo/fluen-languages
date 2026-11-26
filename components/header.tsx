@@ -34,6 +34,13 @@ export function Header({ active, account = false }: { active?: string; account?:
               <PenLine size={16} /><span>Sentences</span>
             </Link>
             <Link
+              aria-current={active === "free-write" ? "page" : undefined}
+              className={active === "free-write" ? "active" : ""}
+              href="/free-write"
+            >
+              <PenLine size={16} /><span>Free writing</span>
+            </Link>
+            <Link
               aria-current={active === "speak" ? "page" : undefined}
               className={active === "speak" ? "active" : ""}
               href="/speak"
@@ -61,7 +68,7 @@ export function Header({ active, account = false }: { active?: string; account?:
           </>
         )}
       </nav>
-      {!account && <div className="header-tools">{active && (
+      {!account && <div className="header-tools">{active && active !== "free-write" && (
         <label className="language-pill header-language">
           {language === "german" && <span className="german-flag" />}
           {language === "chinese" && <span className="chinese-flag">★</span>}

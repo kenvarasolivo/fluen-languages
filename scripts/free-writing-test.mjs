@@ -23,6 +23,8 @@ assert.equal(validateReview(original, review), true);
 for (const bad of [null, {}, { lines: [] }, { lines: review.lines.slice(1) },
   { lines: review.lines.map(line => ({ ...line, original: "invented" })) },
   { lines: review.lines.map(line => ({ ...line, corrected: "" })) },
+  { lines: review.lines.map(line => ({ ...line, corrected: "new\nline" })) },
+  { lines: review.lines.map(line => ({ ...line, corrected: "x".repeat(12001) })) },
   { lines: review.lines.map(line => ({ ...line, explanation: 4 })) }]) {
   assert.equal(validateReview(original, bad), false);
 }
@@ -37,10 +39,11 @@ assert.ok(inlineChanges("ein Kaffee", "einen Kaffee").some(c => c.kind === "inse
 // Exercise the real route with a deterministic provider, including invalid AI output.
 let calls = 0;
 let aiResult = review;
+let aiError = null;
 const providerUrl = url(`export class GoogleGenAI { models = { generateContent: async () => globalThis.__freeWritingAI() }; }
 export const Type = { OBJECT: 'OBJECT', ARRAY: 'ARRAY', STRING: 'STRING' };
 export const ThinkingLevel = { MINIMAL: 'MINIMAL' };`);
-globalThis.__freeWritingAI = () => { calls++; return { text: JSON.stringify(aiResult) }; };
+globalThis.__freeWritingAI = () => { calls++; if (aiError) throw aiError; return { text: JSON.stringify(aiResult) }; };
 const responseUrl = url("export const NextResponse = { json: (data, options) => Response.json(data, options) };");
 let route = await compile("app/api/free-write/route.ts");
 route = route.replaceAll('"@google/genai"', JSON.stringify(providerUrl))
@@ -57,6 +60,16 @@ assert.equal((await POST(new Request("http://localhost/api/free-write", { method
 assert.equal((await call({ paragraph: original, useAI: true })).status, 200);
 aiResult = { lines: [{ original: "wrong", corrected: "wrong", explanation: "" }] };
 assert.equal((await call({ paragraph: original, useAI: true })).status, 502);
+for (const status of [429, 503, 504, 403]) {
+  aiError = { status, message: "private provider detail" };
+  const before = calls;
+  const response = await call({ paragraph: original, useAI: true });
+  assert.equal(response.status, status === 403 ? 502 : status === 504 ? 503 : status);
+  assert.equal(calls - before, status === 503 || status === 504 ? 2 : 1);
+  assert.ok(!(await response.text()).includes("private provider detail"));
+}
+aiError = null;
+assert.equal((await POST(new Request("http://localhost/api/free-write", { method: "POST", body: "x".repeat(40001) }))).status, 413);
 delete process.env.GEMINI_API_KEY;
 delete process.env.GOOGLE_API_KEY;
 assert.equal((await call({ paragraph: original, useAI: true })).status, 503);

@@ -34,6 +34,7 @@ Run `npm run test:pwa` to check offline fallback, precached files, cache cleanup
 - `/words` — vocabulary with search, playback, and removal; synced to Supabase when signed in.
 - `/learn-words` — complete beginner practice: 48 useful words per language in six sets, English prompts and target-language answers, hints, answer reveal, German playback, and saved mastery. German nouns include articles; bare nouns also count. Pinyin tones are optional. Revealing a word does not count as mastery. Learners can save words to their collection and move into sentence practice.
 - `/login` — email/password sign-in and account creation.
+- `/free-write` — open-ended German writing (up to 6,000 characters). Write without spellcheck interruptions, then explicitly request AI feedback. Inline edits and English explanations keep the original text and paragraph breaks; a clean corrected view is also available. Signed-in learners can save both versions, reopen saved writing and delete entries. Sign-in opens in a new tab to keep a guest's current draft and feedback. Free writing currently supports German independently of the practice language selector.
 
 Microphone input uses browser SpeechRecognition, usually available in Chrome/Edge. It needs microphone permission and HTTPS or localhost. The browser/provider may process speech remotely. Dictation creates editable text; send it to receive feedback. Read-aloud uses browser speech synthesis, and German voice quality depends on installed voices. Conversation is turn-based; pronunciation is not assessed.
 
@@ -58,6 +59,8 @@ Alternatively, add `SUPABASE_DB_URL` (a PostgreSQL connection string from Supaba
 Signed-in saved words and completed writing exercises sync to Supabase. Guest data stays in this browser and is kept separate from account data; signing out restores guest data. Guest words and progress are not automatically imported into an account. Failed progress writes remain queued during the current page session and are retried by **Retry sync**. Other devices' changes are loaded when the app is reopened. Conversation history is not persisted.
 
 Run `npm run test:supabase` to verify actual PostgreSQL access policies, duplicate completion handling, account deletion and legacy signup-hook cleanup using a local PGlite database.
+
+Free writing also requires `supabase/migrations/202611260001_free_writing.sql`. Apply it in Supabase SQL Editor, or run `npm run supabase:setup` with a working database connection; setup applies both migrations without legacy cleanup by default. The new `fluen_paragraphs` table stores the original, corrected text and line feedback, with owner-only access and account-deletion cleanup. Guest paragraphs are not persisted. AI checking uses the existing server-only Gemini configuration. `npm run test:writing` covers input/output validation, exact text reconstruction, the AI route with a deterministic provider, and the migration against PostgreSQL via PGlite.
 
 ## Checks
 

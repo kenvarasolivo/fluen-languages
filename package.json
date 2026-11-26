@@ -11,6 +11,7 @@
     "test:bank": "node scripts/question-bank-test.mjs",
     "test:feedback": "node scripts/feedback-animation-test.mjs",
     "test:supabase": "node scripts/supabase-test.mjs",
+    "test:writing": "node scripts/free-writing-test.mjs",
     "supabase:backup": "node scripts/supabase-backup.mjs",
     "supabase:setup": "node scripts/supabase-setup.mjs"
   },

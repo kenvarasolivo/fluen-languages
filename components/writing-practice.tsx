@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -178,6 +179,7 @@ export function WritingPractice() {
           </div>
         </div>
         <GuestSaveNotice />
+        <p className="free-writing-discovery">Have your own ideas? <Link href="/free-write">Write freely in German →</Link></p>
         <div className="practice-grid">
           <PracticeSettings
             settings={settings}
