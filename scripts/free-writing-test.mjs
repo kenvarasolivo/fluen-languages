@@ -40,14 +40,16 @@ assert.ok(inlineChanges("ein Kaffee", "einen Kaffee").some(c => c.kind === "inse
 let calls = 0;
 let aiResult = review;
 let aiError = null;
-const providerUrl = url(`export class GoogleGenAI { models = { generateContent: async () => globalThis.__freeWritingAI() }; }
+let aiRequest;
+const providerUrl = url(`export class GoogleGenAI { models = { generateContent: async (request) => globalThis.__freeWritingAI(request) }; }
 export const Type = { OBJECT: 'OBJECT', ARRAY: 'ARRAY', STRING: 'STRING' };
 export const ThinkingLevel = { MINIMAL: 'MINIMAL' };`);
-globalThis.__freeWritingAI = () => { calls++; if (aiError) throw aiError; return { text: JSON.stringify(aiResult) }; };
+globalThis.__freeWritingAI = request => { calls++; aiRequest = request; if (aiError) throw aiError; return { text: JSON.stringify(aiResult) }; };
 const responseUrl = url("export const NextResponse = { json: (data, options) => Response.json(data, options) };");
 let route = await compile("app/api/free-write/route.ts");
 route = route.replaceAll('"@google/genai"', JSON.stringify(providerUrl))
   .replaceAll('"next/server"', JSON.stringify(responseUrl))
+  .replaceAll('"@/lib/practice"', JSON.stringify(url(await compile("lib/practice.ts"))))
   .replaceAll('"@/lib/free-writing"', JSON.stringify(helpersUrl));
 const { POST } = await import(url(route));
 process.env.GEMINI_API_KEY = "test-only";
@@ -58,6 +60,28 @@ assert.equal((await call({ paragraph: "a".repeat(6001), useAI: true })).status, 
 assert.equal(calls, 0);
 assert.equal((await POST(new Request("http://localhost/api/free-write", { method: "POST", body: "{" }))).status, 400);
 assert.equal((await call({ paragraph: original, useAI: true })).status, 200);
+for (const language of ["french", null, 42, {}]) {
+  assert.equal((await call({ paragraph: original, language, useAI: true })).status, 400, "Unsupported language must not reach AI");
+}
+const chineseOriginal = "wo jintian you hen duo idea.\n\nwo xiang xie xialai.";
+const chineseReview = { lines: [
+  { original: "wo jintian you hen duo idea.", corrected: "Wǒ jīntiān yǒu hěn duō xiǎngfǎ.", explanation: "Use xiǎngfǎ for ideas. Tone marks are shown for learning, not graded." },
+  { original: "", corrected: "", explanation: "" },
+  { original: "wo xiang xie xialai.", corrected: "Wǒ xiǎng xiě xiàlái.", explanation: "This already expresses your idea naturally." },
+] };
+aiResult = chineseReview;
+assert.equal((await call({ paragraph: chineseOriginal, language: "chinese", useAI: true })).status, 200);
+assert.match(aiRequest.config.systemInstruction, /pinyin/i);
+assert.match(aiRequest.config.systemInstruction, /tone/i);
+assert.match(aiRequest.config.systemInstruction, /never.*Chinese characters/i);
+assert.equal(validateReview(chineseOriginal, chineseReview, "chinese"), true);
+const hanReview = { lines: chineseReview.lines.map(line => line.original ? { ...line, corrected: "我想写下来。" } : line) };
+assert.equal(validateReview(chineseOriginal, hanReview, "chinese"), false);
+aiResult = hanReview;
+assert.equal((await call({ paragraph: chineseOriginal, language: "chinese", useAI: true })).status, 502);
+aiResult = review;
+assert.equal((await call({ paragraph: original, language: "german", useAI: true })).status, 200);
+assert.match(aiRequest.config.systemInstruction, /German/);
 aiResult = { lines: [{ original: "wrong", corrected: "wrong", explanation: "" }] };
 assert.equal((await call({ paragraph: original, useAI: true })).status, 502);
 for (const status of [429, 503, 504, 403]) {
@@ -93,6 +117,16 @@ try {
   const insert = user => db.query("insert into fluen_paragraphs(id, user_id, original, corrected, review) values ($1, $2, $3, $4, $5)",
     ["11111111-1111-1111-1111-111111111111", user, original, review.lines.map(l => l.corrected).join("\n"), review]);
   await insert(a);
+  await db.exec("reset role;");
+  const languagesMigration = await fs.readFile("supabase/migrations/202611260002_free_writing_languages.sql", "utf8");
+  await db.exec(languagesMigration); await db.exec(languagesMigration);
+  await asUser(a);
+  assert.equal((await db.query("select language from fluen_paragraphs")).rows[0].language, "german", "Existing writing remains German");
+  await db.query("insert into fluen_paragraphs(id, user_id, language, original, corrected, review) values ($1, $2, 'chinese', $3, $4, $5)",
+    ["22222222-2222-2222-2222-222222222222", a, chineseOriginal, chineseReview.lines.map(l => l.corrected).join("\n"), chineseReview]);
+  assert.equal((await db.query("select original from fluen_paragraphs where language = 'chinese'")).rows[0].original, chineseOriginal);
+  assert.equal((await db.query("select * from fluen_paragraphs where language = 'german'")).rows.length, 1);
+  await assert.rejects(db.exec("update fluen_paragraphs set language = 'unsupported'"), /check constraint/);
   await assert.rejects(db.query("update fluen_paragraphs set user_id = $1", [b]), /row-level security/);
   await asUser(b);
   assert.equal((await db.query("select * from fluen_paragraphs")).rows.length, 0);
@@ -101,7 +135,7 @@ try {
   await db.exec("reset role; set role anon;");
   await assert.rejects(db.query("select * from fluen_paragraphs"), /permission denied/);
   await asUser(a);
-  const saved = (await db.query("select * from fluen_paragraphs")).rows[0];
+  const saved = (await db.query("select * from fluen_paragraphs where language = 'german'")).rows[0];
   assert.equal(saved.original, original);
   assert.deepEqual(saved.review, review);
   await assert.rejects(db.exec("update fluen_paragraphs set original = ''"), /check constraint/);
