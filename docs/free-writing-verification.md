@@ -1,6 +1,6 @@
 # Free writing verification
 
-Journeys derived from the feature request: express ideas in imperfect German; explicitly request inline corrections without losing the original meaning or text; save and reopen both versions in a private account library.
+Journeys derived from the feature request: express ideas in the selected language (German or Chinese pinyin); explicitly request inline corrections without losing the original meaning or text; save and reopen both versions in a private account library.
 
 ## Automated evidence
 
@@ -40,3 +40,13 @@ Remaining limitation: the editor and compact library have different heights by d
 `npm run supabase:setup` could not connect to the configured database: the server rejected the connection (PostgreSQL code `XX000`). No remote migration success is claimed. Apply `supabase/migrations/202611260001_free_writing.sql` using a working connection or Supabase SQL Editor before account saving is available. Local PostgreSQL policy tests passed; browser persistence used mocked HTTP responses, not a real signed-in account. AI meaning preservation is instructed, not mechanically guaranteed. No numerical coverage percentage was collected.
 
 The migration is additive and preserves existing tables. To roll back the feature, deploy the previous app while retaining the new table and its saved writing; any eventual table removal should be a separate migration after exporting retained writing.
+
+## Multilingual follow-up
+
+- RED: `npm run test:writing` failed with `200 !== 400` because an unsupported language reached AI. Checkpoint: `036d501`.
+- GREEN: the same command now verifies German and Chinese routing, invalid language rejection, pinyin-specific coaching rules, rejection of Han characters in corrected text, and Chinese output with exact original lines retained.
+- PostgreSQL tests apply `202611260002_free_writing_languages.sql` twice, prove existing paragraphs retain German, save Chinese writing with its language, filter each language independently, and reject unsupported language values. Account access tests continue passing for both languages.
+- Browser checks cover changing the shared language selector, preserving separate drafts, pinyin language tags, Chinese corrections, saving and reopening a Chinese paragraph, independent saved libraries, and clearing both language desks on sign-out. AI/Supabase responses are mocked for these browser checks.
+- A live Chinese Gemini request returned HTTP 200, replaced English vocabulary gaps with pinyin, supplied correct tone marks without flagging tone-free input, retained original lines and preserved the blank paragraph.
+- Type checking, production build and the existing bank, feedback, Supabase and PWA suites passed again.
+- Both free-writing migrations must be applied before multilingual account saving works. The previously rejected remote database connection has not been changed or successfully used.

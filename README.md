@@ -8,6 +8,8 @@ An output-first language learning app for writing and conversation. German and M
 
 The interface uses bold sky-blue backgrounds, rounded panels, tactile buttons, and expressive illustrated characters. The selling point is active language learning through output: learn by writing, speaking, and applying feedback. Conversation supports spoken dictation and typed replies; pronunciation is not assessed.
 
+Every learning feature must support all languages registered in `lib/practice.ts` and follow the shared language selector. Keep prompts, feedback, saved records and accessible language tags scoped to the selected language. Chinese uses Latin pinyin, with optional input tone marks and standard tone-marked model text. Avoid language-specific feature restrictions unless the underlying capability genuinely requires one (for example, browser speech support).
+
 Correct answers get a cheerful character bounce and confetti celebration. Incorrect answers get a gentle movement, encouraging guidance, and a retry of the same sentence. There are no points, streaks, game levels, or win/loss counters. Animations respect reduced-motion preferences. Illustration prompts and generation details live in `docs/illustrations.md`.
 
 ## Run
@@ -34,7 +36,7 @@ Run `npm run test:pwa` to check offline fallback, precached files, cache cleanup
 - `/words` — vocabulary with search, playback, and removal; synced to Supabase when signed in.
 - `/learn-words` — complete beginner practice: 48 useful words per language in six sets, English prompts and target-language answers, hints, answer reveal, German playback, and saved mastery. German nouns include articles; bare nouns also count. Pinyin tones are optional. Revealing a word does not count as mastery. Learners can save words to their collection and move into sentence practice.
 - `/login` — email/password sign-in and account creation.
-- `/free-write` — open-ended German writing (up to 6,000 characters). Write without spellcheck interruptions, then explicitly request AI feedback. Inline edits and English explanations keep the original text and paragraph breaks; a clean corrected view is also available. Signed-in learners can save both versions, reopen saved writing and delete entries. Sign-in opens in a new tab to keep a guest's current draft and feedback. Free writing currently supports German independently of the practice language selector.
+- `/free-write` — open-ended writing in the selected language (German or Chinese pinyin, up to 6,000 characters). Write without spellcheck interruptions, then explicitly request AI feedback. Inline edits and English explanations keep the original text and paragraph breaks; a clean corrected view is also available. Chinese input accepts missing or incorrect tones and displays standard pinyin tone marks in corrections. Each language keeps its own in-session draft, feedback and saved library when switching languages. Signed-in learners can save both versions, reopen saved writing and delete entries. Sign-in opens in a new tab to keep a guest's current draft and feedback.
 
 Microphone input uses browser SpeechRecognition, usually available in Chrome/Edge. It needs microphone permission and HTTPS or localhost. The browser/provider may process speech remotely. Dictation creates editable text; send it to receive feedback. Read-aloud uses browser speech synthesis, and German voice quality depends on installed voices. Conversation is turn-based; pronunciation is not assessed.
 
@@ -60,7 +62,9 @@ Signed-in saved words and completed writing exercises sync to Supabase. Guest da
 
 Run `npm run test:supabase` to verify actual PostgreSQL access policies, duplicate completion handling, account deletion and legacy signup-hook cleanup using a local PGlite database.
 
-Free writing also requires `supabase/migrations/202611260001_free_writing.sql`. Apply it in Supabase SQL Editor, or run `npm run supabase:setup` with a working database connection; setup applies both migrations without legacy cleanup by default. The new `fluen_paragraphs` table stores the original, corrected text and line feedback, with owner-only access and account-deletion cleanup. Guest paragraphs are not persisted. AI checking uses the existing server-only Gemini configuration. `npm run test:writing` covers input/output validation, exact text reconstruction, the AI route with a deterministic provider, and the migration against PostgreSQL via PGlite.
+Free writing also requires `supabase/migrations/202611260001_free_writing.sql`. Apply it in Supabase SQL Editor, or run `npm run supabase:setup` with a working database connection; setup applies migrations in order without legacy cleanup by default. The new `fluen_paragraphs` table stores the original, corrected text and line feedback, with owner-only access and account-deletion cleanup. Guest paragraphs are not persisted. AI checking uses the existing server-only Gemini configuration. `npm run test:writing` covers input/output validation, exact text reconstruction, the AI route with a deterministic provider, and the migration against PostgreSQL via PGlite.
+
+Also apply `supabase/migrations/202611260002_free_writing_languages.sql` to add each paragraph's language; existing paragraphs default to German. `npm run supabase:setup` now applies all three migrations in order. Saved writing is filtered by the current language, and pinyin feedback rejects Chinese characters in corrected text and explanations while preserving the original exactly.
 
 ## Checks
 

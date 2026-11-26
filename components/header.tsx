@@ -68,7 +68,7 @@ export function Header({ active, account = false }: { active?: string; account?:
           </>
         )}
       </nav>
-      {!account && <div className="header-tools">{active && active !== "free-write" && (
+      {!account && <div className="header-tools">{active && (
         <label className="language-pill header-language">
           {language === "german" && <span className="german-flag" />}
           {language === "chinese" && <span className="chinese-flag">★</span>}

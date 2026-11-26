@@ -1,13 +1,15 @@
+import type { Language } from "./practice";
+
 export const paragraphLimit = 6000;
 export type WritingLine = { original: string; corrected: string; explanation: string };
 export type ParagraphReview = { lines: WritingLine[] };
 export type SavedParagraph = {
-  id: string; original: string; corrected: string; review: ParagraphReview; created_at: string;
+  id: string; language: Language; original: string; corrected: string; review: ParagraphReview; created_at: string;
 };
 export function validateParagraph(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= paragraphLimit;
 }
-export function validateReview(original: string, value: unknown): value is ParagraphReview {
+export function validateReview(original: string, value: unknown, language: Language = "german"): value is ParagraphReview {
   if (!value || typeof value !== "object" || !("lines" in value) || !Array.isArray(value.lines)) return false;
   const lines = original.split("\n");
   return value.lines.length === lines.length && value.lines.every((line: unknown, i: number) => {
@@ -16,6 +18,7 @@ export function validateReview(original: string, value: unknown): value is Parag
     return item.original === lines[i] && typeof item.corrected === "string" &&
       !item.corrected.includes("\n") && item.corrected.length <= paragraphLimit * 2 &&
       typeof item.explanation === "string" && item.explanation.length <= 2000 &&
+      (language !== "chinese" || !/\p{Script=Han}/u.test(item.corrected + item.explanation)) &&
       (lines[i].trim() ? Boolean(item.corrected.trim()) : item.corrected === lines[i]);
   }) && value.lines.map((line: WritingLine) => line.corrected).join("\n").length <= paragraphLimit * 2;
 }
