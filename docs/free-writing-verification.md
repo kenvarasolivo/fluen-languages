@@ -50,3 +50,22 @@ The migration is additive and preserves existing tables. To roll back the featur
 - A live Chinese Gemini request returned HTTP 200, replaced English vocabulary gaps with pinyin, supplied correct tone marks without flagging tone-free input, retained original lines and preserved the blank paragraph.
 - Type checking, production build and the existing bank, feedback, Supabase and PWA suites passed again.
 - Both free-writing migrations must be applied before multilingual account saving works. The previously rejected remote database connection has not been changed or successfully used.
+
+## Optional starter questions
+
+- User journey: find an open-ended starting point, try a different question, or write without one, in either supported language.
+- RED: `npm run test:writing` failed with `Free writing offers optional starter questions` because the prompt bank was missing. Checkpoint: `cc21038`.
+- GREEN: the same suite checks at least 16 distinct questions per registered language, English support text, matching question coverage across languages, daily-life/learning questions, and pinyin-only Chinese prompts.
+- Browser checks cycle all 16 German questions without repeats, verify wraparound, hide and restore the suggestion, preserve the draft, and show Chinese pinyin with the matching English translation. Existing free-writing browser flows still pass.
+- Prompts are authored content and require no provider calls, new database columns or new dependencies. They are optional inspiration, not a grading reference.
+- Production build and type checking passed. The responsive inspector reported zero failures at desktop, tablet and phone sizes; all generated screenshots were reviewed. Its compact-library height warning remains intentional.
+- The first full browser run timed out during mocked cross-tab authentication. A repeat against the warmed development server passed the complete flow, including all new starter controls; this harness timing limitation is not hidden.
+
+ROUND 3 (starter questions)
+Seen in one second: a German or pinyin question offers a way into the writing desk.
+Idea (one sentence): offer a gentle starting point while leaving the learner free to choose their subject.
+Live thing: 16-question cycle, hide/restore controls, unchanged draft.
+Layout words by section: editor=prompt then writing area / library=compact right rail / feedback=line review.
+Scores: design 8 · usability 8 · creativity 7 · content 9 → overall 8.0
+Caps applied: none for the app-screen scope.
+Remaining limitations: the phone editor needs a scroll when the optional question is shown; questions can be hidden to recover space. The library stays content-sized.

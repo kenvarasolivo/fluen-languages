@@ -3,6 +3,13 @@
 .free-writing-main h2 { font-size: 20px; line-height: 1.3; letter-spacing: -.5px; margin: 0 0 12px; }
 .free-writing-main p { line-height: 1.65; }
 .free-writing-editor > p { margin: 0 0 26px; font-size: 15px; max-width: 65ch; }
+.free-writing-prompt { margin-bottom: 24px; padding: 18px; background: #edf4fa; border-radius: 10px; }
+.free-writing-main .free-writing-prompt-question { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.free-writing-prompt-translation { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.free-writing-prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 8px; }
+.free-writing-prompt-actions button { display: inline-flex; gap: 7px; align-items: center; }
+.free-writing-prompt-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.free-writing-prompt-show { margin-bottom: 14px; }
 .free-writing-main .answer-label { margin-bottom: 12px; }
 .free-writing-main .answer-label span { font-size: 13px; }
 .free-writing-main .free-writing-editor textarea { width: 100%; min-height: 280px; resize: vertical; padding: 18px; font: inherit; font-size: 18px; line-height: 1.8; border: 1px solid #c5d2df; border-radius: 10px; background: #fcfdff; color: var(--ink); }

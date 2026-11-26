@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, LoaderCircle, Save, Sparkles } from "lucide-react";
+import { Check, LoaderCircle, Save, Shuffle, Sparkles } from "lucide-react";
 import { Header, Footer } from "./header";
 import { useAccount } from "./account-provider";
 import { useLanguage } from "./language-provider";
 import { languages, languageNames, languageTag, type Language } from "@/lib/practice";
 import { getSupabase } from "@/lib/supabase";
-import { inlineChanges, paragraphLimit, validateReview, type ParagraphReview, type SavedParagraph } from "@/lib/free-writing";
+import { inlineChanges, paragraphLimit, validateReview, writingPrompts, type ParagraphReview, type SavedParagraph } from "@/lib/free-writing";
 
 export function FreeWriting() {
   const { user, loading } = useAccount();
@@ -24,6 +24,9 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
   const tag = languageTag(language);
   const id = (name: string) => `${name}-${language}`;
   const [text, setText] = useState("");
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [showPrompt, setShowPrompt] = useState(true);
+  const prompt = writingPrompts[language][promptIndex];
   const [result, setResult] = useState<{ id: string; language: Language; original: string; review: ParagraphReview } | null>(null);
   const [view, setView] = useState<"changes" | "corrected">("changes");
   const [busy, setBusy] = useState(false);
@@ -171,6 +174,19 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
           <h2 id={id("free-writing-title")}>What’s on your mind?</h2>
           <p>A little {target}, a missing word, an unfinished idea — start anywhere. We’ll help you find the words while keeping your voice.</p>
           <form onSubmit={event => { event.preventDefault(); void checkWriting(); }}>
+            {showPrompt ? <div className="free-writing-prompt">
+              <div aria-live="polite" aria-atomic="true">
+                <p className="free-writing-prompt-question" lang={tag}>{prompt.question}</p>
+                <p className="free-writing-prompt-translation" lang="en">{prompt.english}</p>
+              </div>
+              <div className="free-writing-prompt-actions">
+                <button type="button" className="free-writing-text-button" onClick={() => setPromptIndex(index => (index + 1) % writingPrompts[language].length)}>
+                  <Shuffle size={15} aria-hidden="true" /> Another question
+                </button>
+                <button type="button" className="free-writing-text-button" onClick={() => setShowPrompt(false)}>Write without a question</button>
+              </div>
+              <p className="free-writing-prompt-note">A starting point, if you need one. Follow the question or go your own way.</p>
+            </div> : <button type="button" className="free-writing-text-button free-writing-prompt-show" onClick={() => setShowPrompt(true)}>Need an idea?</button>}
             <label htmlFor={id("free-paragraph")} className="answer-label">Your words <span>{language === "chinese" ? "Pinyin, please. Tone marks optional." : "Write as much or as little as you like."}</span></label>
             <textarea ref={editor} id={id("free-paragraph")} lang={tag} spellCheck={false} autoCorrect="off" autoCapitalize="off"
               value={text} maxLength={paragraphLimit} disabled={busy || saving}

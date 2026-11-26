@@ -66,6 +66,8 @@ Free writing also requires `supabase/migrations/202611260001_free_writing.sql`. 
 
 Also apply `supabase/migrations/202611260002_free_writing_languages.sql` to add each paragraph's language; existing paragraphs default to German. `npm run supabase:setup` now applies all three migrations in order. Saved writing is filtered by the current language, and pinyin feedback rejects Chinese characters in corrected text and explanations while preserving the original exactly.
 
+Free writing offers 16 optional starter questions per language, covering your day, learning, memories, relationships, feelings, food and future plans. Questions appear in German or tone-marked pinyin with an English translation. **Another question** cycles through the full set before repeating. **Write without a question** hides the suggestion; **Need an idea?** restores it. These actions preserve the current draft and feedback and make no AI requests.
+
 ## Checks
 
 `npm run typecheck`, `npm run test:bank`, `npm run test:feedback`, `npm run test:supabase` and `npm run build`. The bank tests cover all settings, pool cycling, provider-free question and model-answer API paths, and explicit AI opt-in for unmatched answers. Feedback tests cover accessible announcements, correctness celebrations without scores, and reduced-motion support.

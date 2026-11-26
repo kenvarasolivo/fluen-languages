@@ -1,6 +1,45 @@
 import type { Language } from "./practice";
 
 export const paragraphLimit = 6000;
+// Authored prompts work instantly, without sending a learner's draft to AI.
+export const writingPrompts: Record<Language, { question: string; english: string }[]> = {
+  german: [
+    { question: "Wie war dein Tag?", english: "How was your day?" },
+    { question: "Was war heute besonders interessant für dich?", english: "What did you find especially interesting today?" },
+    { question: "Was hast du heute gelernt?", english: "What did you learn today?" },
+    { question: "Was hat dich heute zum Lächeln gebracht?", english: "What made you smile today?" },
+    { question: "Worüber denkst du gerade nach?", english: "What's on your mind right now?" },
+    { question: "Worauf freust du dich und warum?", english: "What are you looking forward to, and why?" },
+    { question: "Was würdest du gern ausprobieren und warum?", english: "What would you like to try, and why?" },
+    { question: "Welche kleine Geschichte aus deinem Leben möchtest du erzählen?", english: "What little story from your life would you like to tell?" },
+    { question: "Welchen Ort möchtest du besuchen und warum?", english: "What place would you like to visit, and why?" },
+    { question: "Für wen bist du dankbar und warum?", english: "Who are you grateful for, and why?" },
+    { question: "Was war zuletzt schwierig für dich und wie hast du dich dabei gefühlt?", english: "What felt difficult recently, and how did it make you feel?" },
+    { question: "Wie sieht ein schöner freier Tag für dich aus?", english: "What does a lovely day off look like for you?" },
+    { question: "Welches Essen magst du besonders und was verbindest du damit?", english: "What food do you especially enjoy, and what does it remind you of?" },
+    { question: "Was möchtest du in deinem Alltag verändern und warum?", english: "What would you like to change in your daily life, and why?" },
+    { question: "Was hat dich in letzter Zeit überrascht?", english: "What has surprised you lately?" },
+    { question: "Was möchtest du deinem zukünftigen Ich sagen?", english: "What would you like to tell your future self?" },
+  ],
+  chinese: [
+    { question: "Nǐ jīntiān guò de zěnmeyàng?", english: "How was your day?" },
+    { question: "Jīntiān shénme shì ràng nǐ juéde tèbié yǒuqù?", english: "What did you find especially interesting today?" },
+    { question: "Nǐ jīntiān xué dào le shénme?", english: "What did you learn today?" },
+    { question: "Jīntiān shénme shì ràng nǐ xiào le?", english: "What made you smile today?" },
+    { question: "Nǐ xiànzài zài xiǎng shénme?", english: "What's on your mind right now?" },
+    { question: "Nǐ zài qīdài shénme? Wèishénme?", english: "What are you looking forward to, and why?" },
+    { question: "Nǐ xiǎng chángshì shénme? Wèishénme?", english: "What would you like to try, and why?" },
+    { question: "Nǐ xiǎng fēnxiǎng shēnghuó zhōng de nǎ ge xiǎo gùshi?", english: "What little story from your life would you like to tell?" },
+    { question: "Nǐ xiǎng qù nǎ ge dìfang? Wèishénme?", english: "What place would you like to visit, and why?" },
+    { question: "Nǐ gǎnjī shéi? Wèishénme?", english: "Who are you grateful for, and why?" },
+    { question: "Zuìjìn shénme shì ràng nǐ juéde hěn nán? Nǐ dāngshí yǒu shénme gǎnshòu?", english: "What felt difficult recently, and how did it make you feel?" },
+    { question: "Duì nǐ lái shuō, měihǎo de xiūxirì shì shénme yàng de?", english: "What does a lovely day off look like for you?" },
+    { question: "Nǐ tèbié xǐhuan shénme shíwù? Tā ràng nǐ xiǎng qǐ shénme?", english: "What food do you especially enjoy, and what does it remind you of?" },
+    { question: "Nǐ xiǎng gǎibiàn rìcháng shēnghuó zhōng de shénme? Wèishénme?", english: "What would you like to change in your daily life, and why?" },
+    { question: "Zuìjìn shénme shì ràng nǐ gǎndào jīngyà?", english: "What has surprised you lately?" },
+    { question: "Nǐ xiǎng duì wèilái de zìjǐ shuō shénme?", english: "What would you like to tell your future self?" },
+  ],
+};
 export type WritingLine = { original: string; corrected: string; explanation: string };
 export type ParagraphReview = { lines: WritingLine[] };
 export type SavedParagraph = {

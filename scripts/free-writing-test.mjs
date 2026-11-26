@@ -13,7 +13,7 @@ assert.ok(writingPrompts, "Free writing offers optional starter questions");
 const { languages } = await import(url(await compile("lib/practice.ts")));
 for (const language of languages) {
   const prompts = writingPrompts[language];
-  assert.ok(prompts.length >= 6, `${language} has varied questions to cycle through`);
+  assert.ok(prompts.length >= 16, `${language} has varied questions to cycle through`);
   assert.equal(new Set(prompts.map(prompt => prompt.question)).size, prompts.length);
   for (const prompt of prompts) {
     assert.ok(prompt.question.trim() && prompt.english.trim());
@@ -23,6 +23,7 @@ for (const language of languages) {
   assert.ok(prompts.some(prompt => /learn/i.test(prompt.english)));
   assert.ok(prompts.some(prompt => /day/i.test(prompt.english)));
 }
+assert.deepEqual(writingPrompts.german.map(prompt => prompt.english), writingPrompts.chinese.map(prompt => prompt.english), "Every starter is available in both languages");
 assert.equal(validateParagraph("  "), false);
 assert.equal(validateParagraph(null), false);
 assert.equal(validateParagraph("a".repeat(6001)), false);
