@@ -19,10 +19,13 @@ export function PracticeSettings({
   progress?: (group: ProgressGroup) => Progress;
 }) {
   const [expanded, setExpanded] = useState(false);
-  useEffect(
-    () => setExpanded(window.matchMedia("(min-width: 1151px)").matches),
-    [],
-  );
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1151px)");
+    const syncLayout = () => setExpanded(wide.matches);
+    syncLayout();
+    wide.addEventListener("change", syncLayout);
+    return () => wide.removeEventListener("change", syncLayout);
+  }, []);
   return (
     <details
       className="settings-card"

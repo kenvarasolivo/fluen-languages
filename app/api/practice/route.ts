@@ -1,3 +1,4 @@
+import { scenes } from "@/lib/scenes";
 import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
 import { NextResponse } from "next/server";
 import { Exercise, languages, levels, topics } from "@/lib/practice";
@@ -152,6 +153,8 @@ export async function POST(req: Request) {
         (m: { role: string; text: string }) => ({ role: m.role, text: m.text }),
       );
       prompt = `Have a ${target} conversation about the topic. ${messages.length === 0 ? "Start with a friendly greeting and one easy question. feedback must be null." : `Respond naturally to the last learner message in 1-3 short ${target} sentences, ending with a follow-up question. Provide feedback on the learner's latest message: accept correct ${target}${chinese ? " regardless of tone marks or tone numbers" : ""}, otherwise give the corrected version and short English explanations. If they ask about an unknown word or use English, help them express it in ${target}. Do not correct previous assistant messages.`} Include an English translation of your reply and vocabulary covering every word of your reply. If feedback is present, its vocabulary must separately cover every word of feedback.corrected. Conversation data: ${JSON.stringify(messages.slice(-20))}`;
+      const scene = scenes.find(item => item.id === body.sceneId);
+      if (scene) prompt += ` Stay in character as the other person in the scene "${scene.title}". The learner?s goal is to do this: ${scene.twist} Let them choose their own words. Do not speak for them.`;
       schema = chat;
     }
     const ai = new GoogleGenAI({ apiKey });

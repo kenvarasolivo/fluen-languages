@@ -41,7 +41,6 @@ export default function WordsPage() {
           <span className="session-count">{languageWords.length} {languageNames[language]} {languageWords.length === 1 ? "word" : "words"} collected</span>
         </div>
         <GuestSaveNotice />
-        <p className="gentle-note">Starting from zero? <Link href="/learn-words">Learn your first everyday words <ArrowRight size={14} /></Link></p>
         {error && <p role="alert">{error}</p>}
         {loading ? <p role="status">Loading your saved words…</p> : languageWords.length === 0 ? (
           <section className="words-empty">
@@ -54,9 +53,10 @@ export default function WordsPage() {
               <br />
               You’ll find it here, ready for another little practice.
             </p>
-            <Link className="button primary" href="/write">
-              Find your first words <ArrowRight size={18} />
-            </Link>
+            <div className="collection-actions">
+              <Link className="button primary" href="/learn-words">Learn words <ArrowRight size={18} /></Link>
+              <Link className="button secondary" href="/write">Practice sentences</Link>
+            </div>
           </section>
         ) : (
           <>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { ArrowRight, Bookmark, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, MonitorSmartphone, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header, Footer } from "@/components/header";
@@ -18,10 +18,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [destination, setDestination] = useState("/write");
+  const [destination, setDestination] = useState("/");
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("next");
-    if (next && ["/write", "/free-write", "/speak", "/words"].includes(next)) setDestination(next);
+    if (next && ["/", "/lessons", "/learn-words", "/write", "/free-write", "/speak", "/words"].includes(next)) setDestination(next);
   }, []);
   function changeMode(next: boolean) {
     setSignup(next); setShowPassword(false); setError(""); setNotice("");
@@ -43,7 +43,6 @@ export default function LoginPage() {
   }
   return <><Header account /><main className="account-main">
     <section className="account-story" aria-labelledby="account-story-title">
-      <span className="account-kicker"><Sparkles size={15} /> YOUR WORDS. YOUR WAY.</span>
       <h1 id="account-story-title">A little practice.<br />A lot to <span>take with you.</span></h1>
       <p>Every sentence is a step forward. Give your words and your progress a place to call home.</p>
       <div className="account-art"><Image src="/illustrations/fluen-shape-friends.png" alt="Three cheerful Fluen companions" width={1774} height={887} priority /><span>Look who’s cheering you on.</span></div>
@@ -56,12 +55,10 @@ export default function LoginPage() {
     <section className="account-card" aria-labelledby="account-title">
       <div className="account-card-icon"><LockKeyhole size={23} /></div>
       {user ? <>
-        <span className="account-card-kicker">YOU’RE RIGHT AT HOME</span>
         <h2 id="account-title">You’re signed in.</h2>
         <p className="account-intro">Your new words and writing progress will be saved to your account.</p>
         <Link className="button account-submit" href={destination}>Continue practicing <ArrowRight size={18} /></Link>
       </> : <>
-        <span className="account-card-kicker">YOUR LITTLE LEARNING SPACE</span>
         <h2 id="account-title">{signup ? "Start your collection." : "Welcome back."}</h2>
         <p className="account-intro">{signup ? "Create an account to keep your words and writing progress, wherever you practice." : "Sign in to save your words and writing progress, and keep learning on any device."}</p>
         <div className="account-modes" aria-label="Account options">

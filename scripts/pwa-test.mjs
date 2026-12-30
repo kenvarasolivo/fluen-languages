@@ -62,6 +62,9 @@ for (const [url, options] of [
   ["https://account.example.test/auth", {}], ["/login?_rsc=123", {}],
   ["/write?_rsc=123", {}], ["/_next/static/chunk.js", {}],
 ]) assert.equal(request(url, options), undefined, `Must not intercept ${url}`);
-assert.ok(!stores.get("fluen-offline-v1").has("/write"));
-assert.ok(!stores.get("fluen-offline-v1").has("/login"));
+const offlineCaches = [...stores.keys()].filter(name => name.startsWith("fluen-offline-"));
+assert.equal(offlineCaches.length, 1);
+const offlineCache = stores.get(offlineCaches[0]);
+assert.ok(!offlineCache.has("/write"));
+assert.ok(!offlineCache.has("/login"));
 console.log("PASS: offline fallback, icons, cache cleanup, and network-only account/API/RSC traffic");

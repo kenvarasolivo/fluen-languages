@@ -57,7 +57,7 @@ function WordSession({ language, category }: { language: Language; category: Wor
     <div className="word-lesson-top"><span>{category}</span><span>{correct} / {pool.length} learned</span></div>
     <progress value={correct} max={pool.length} aria-label="Words learned in this set" />
     <p className="word-prompt-label">How do you say this in {languageNames[language]}?</p>
-    <h2 lang="en">{word.english}</h2>
+    <h2 key={index} lang="en">{word.english}</h2>
     <form onSubmit={event => { event.preventDefault(); check(); }}>
       <label htmlFor="word-answer">Write the {languageNames[language]} word</label>
       <input id="word-answer" ref={input} lang={languageTag(language)} value={answer}

@@ -172,14 +172,14 @@ export function WritingPractice() {
       <main className="practice-main writing-main">
         <div className="practice-heading">
           <div>
-            <h1>Writing practice</h1>
+            <h1>Sentence practice</h1>
             <p>
               {writingEnglish ? `Read a sentence in ${target} and make it your own in English.` : `Your thoughts, in ${target}. One sentence is a good place to start.`}
             </p>
           </div>
+          <Link className="button secondary" href="/">Free writing <ArrowRight size={17} /></Link>
         </div>
         <GuestSaveNotice />
-        <p className="free-writing-discovery">Have your own ideas? <Link href="/free-write">Write freely in {target} →</Link></p>
         <div className="practice-grid">
           <PracticeSettings
             settings={settings}

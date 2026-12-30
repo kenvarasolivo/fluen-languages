@@ -1,12 +1,12 @@
 .fluen-landing {
-  --landing-ground: #f0f6fa;
-  --landing-blue: #254ab9;
-  --landing-ink: #153c76;
+  --landing-ground: var(--paper);
+  --landing-blue: var(--blue);
+  --landing-ink: var(--ink);
   --landing-orange: #ff9b64;
   --landing-white: #fff;
   --landing-soft: #dcecf6;
   --landing-gutter: clamp(22px, 4.2vw, 72px);
-  background: var(--landing-ground); color: var(--landing-ink); overflow: clip; font: 16px Arial, sans-serif;
+  background: var(--landing-ground); color: var(--landing-ink); overflow: clip; font-size: 16px;
 }
 .fluen-landing .header { max-width: none; height: 100px; padding: 0 var(--landing-gutter); color: var(--landing-ink); gap: 40px; border: 0; }
 .fluen-landing .header .logo { color: var(--landing-blue); font-size: 35px; }
@@ -18,7 +18,7 @@
 .fluen-landing .header nav a:hover { color: var(--landing-blue); }
 .fluen-landing .header nav .nav-cta { background: var(--landing-blue); color: var(--landing-white); border: 0; box-shadow: none; padding: 13px 20px; border-radius: 100px; } /* taste-skill-ignore: reset inherited shadow */
 .fluen-landing .header-sign-in { color: var(--landing-ink); font-size: 14px; background: transparent; border: 0; box-shadow: none; } /* taste-skill-ignore: remove inherited shadow */
-.fluen-landing h1,.fluen-landing h2,.fluen-landing h3 { font-family: Arial, "Segoe UI", sans-serif; color: inherit; }
+.fluen-landing h1,.fluen-landing h2,.fluen-landing h3 { font-family: inherit; color: inherit; }
 .landing-hero { min-height: calc(100svh - 100px); display: flex; flex-direction: column; }
 .hero-stage { position: relative; display: grid; place-items: center; min-height: 450px; height: clamp(430px, 36vw, 660px); margin-top: 16px; }
 .hero-stage h1 { position: relative; width: 100%; z-index: 0; color: var(--landing-blue); text-align: center; font-size: clamp(90px, 15.6vw, 265px); font-weight: 900; letter-spacing: -.075em; line-height: .79; padding: 0 12px .06em; }

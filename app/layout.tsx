@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/nunito";
 import "./globals.css";
 import "./practice.css";
 import "./free-writing.css";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "The output-first language learning app. Turn what you know into what you can say through writing, conversation, and clear AI feedback. German and Chinese (pinyin) available now.",
 };
-export const viewport: Viewport = { themeColor: "#72d1f4", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f5f7fc", viewportFit: "cover" };
 export default function RootLayout({
   children,
 }: {

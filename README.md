@@ -22,7 +22,7 @@ Keep `GEMINI_API_KEY` in `.env.local` or `.env`. Optional `GEMINI_MODEL` overrid
 
 Fluen includes a web app manifest, standalone display, home-screen icons, and a production service worker, using [Next.js PWA support](https://nextjs.org/docs/app/guides/progressive-web-apps). Serve the production build over HTTPS (localhost also works): `npm run build`, then `npm start`.
 
-In Chrome/Edge, use **Install Fluen** in the footer when the browser offers installation, or the browser's install menu. On iPhone/iPad, open Fluen in Safari and use **Share → Add to Home Screen**. Installed apps open directly to writing practice; the manifest also includes writing, conversation, and vocabulary shortcuts for supporting platforms.
+In Chrome/Edge, use **Install Fluen** in the footer when the browser offers installation, or the browser's install menu. On iPhone/iPad, open Fluen in Safari and use **Share → Add to Home Screen**. Installed apps open directly to free writing; the manifest also includes writing, conversation, and vocabulary shortcuts for supporting platforms.
 
 Offline navigation shows a branded reconnect screen once the worker has installed. Full offline page loading is not supported. An already-open writing session can still use its loaded exercise bank and manual checking; AI feedback, conversations, sign-in, and account sync need the network. The worker caches only the reconnect screen and icons, never account pages, API responses, or Supabase traffic. Updates take effect after existing app windows close, without reloading an active exercise. Increment the cache version in `public/sw.js` when updating the offline screen or icons. Worker registration is disabled in development.
 
@@ -30,13 +30,14 @@ Run `npm run test:pwa` to check offline fallback, precached files, cache cleanup
 
 ## Practice
 
-- `/` — landing page
+- `/lessons` — 18 illustrated dialogues per language. Read the exchange, assemble three replies, then recall them from memory. Hints and retries in recall bring a line back after ten minutes. Unaided replies are due after 1, 3, 7, 14 and 30 days. Reviews cover up to six lines at once. Each scene includes an optional AI conversation with a new goal. Lesson progress, one active lesson and review dates are local to the browser, account and language. Saving individual replies to My words uses normal vocabulary sync.
+- `/about` — landing page
 - `/write` — English-to-German or Chinese pinyin translation, A1–C2, six topics, single sentences or two ideas joined with a connector. Hints, model translations, and AI corrections that accept valid alternatives.
 - `/speak` — German or Chinese pinyin AI chat, per-message corrections, optional English translations, microphone dictation, and German read-aloud.
 - `/words` — vocabulary with search, playback, and removal; synced to Supabase when signed in.
 - `/learn-words` — complete beginner practice: 48 useful words per language in six sets, English prompts and target-language answers, hints, answer reveal, German playback, and saved mastery. German nouns include articles; bare nouns also count. Pinyin tones are optional. Revealing a word does not count as mastery. Learners can save words to their collection and move into sentence practice.
 - `/login` — email/password sign-in and account creation.
-- `/free-write` — open-ended writing in the selected language (German or Chinese pinyin, up to 6,000 characters). Write without spellcheck interruptions, then explicitly request AI feedback. Inline edits and English explanations keep the original text and paragraph breaks; a clean corrected view is also available. Chinese input accepts missing or incorrect tones and displays standard pinyin tone marks in corrections. Each language keeps its own in-session draft, feedback and saved library when switching languages. Signed-in learners can save both versions, reopen saved writing and delete entries. Sign-in opens in a new tab to keep a guest's current draft and feedback.
+- `/` (also accessible via `/free-write`) — open-ended writing in the selected language (German or Chinese pinyin, up to 6,000 characters). Write without spellcheck interruptions, then explicitly request AI feedback. Inline edits and English explanations keep the original text and paragraph breaks; a clean corrected view is also available. Chinese input accepts missing or incorrect tones and displays standard pinyin tone marks in corrections. Each language keeps its own in-session draft, feedback and saved library when switching languages. Signed-in learners can save both versions, reopen saved writing and delete entries. Sign-in opens in a new tab to keep a guest's current draft and feedback.
 
 Microphone input uses browser SpeechRecognition, usually available in Chrome/Edge. It needs microphone permission and HTTPS or localhost. The browser/provider may process speech remotely. Dictation creates editable text; send it to receive feedback. Read-aloud uses browser speech synthesis, and German voice quality depends on installed voices. Conversation is turn-based; pronunciation is not assessed.
 

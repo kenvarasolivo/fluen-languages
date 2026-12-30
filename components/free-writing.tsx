@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, LoaderCircle, Save, Shuffle, Sparkles } from "lucide-react";
+import { Check, LoaderCircle, Save, Shuffle, ArrowUp, ArrowUpRight, History, X, Sun, Plane, Heart, Lightbulb } from "lucide-react";
 import { Header, Footer } from "./header";
 import { useAccount } from "./account-provider";
 import { useLanguage } from "./language-provider";
@@ -14,9 +15,15 @@ export function FreeWriting() {
   const { user, loading } = useAccount();
   const { language: selectedLanguage } = useLanguage();
   // Keep each language's desk mounted so switching preserves drafts and in-flight feedback.
-  return <><Header active="free-write" />{languages.map(language =>
+  function protectDraft(event: React.MouseEvent<HTMLDivElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const link = event.target.closest("a");
+    if (!link || link.target === "_blank" || link.pathname === "/" || !event.currentTarget.querySelector("[data-unsaved]")) return;
+    if (!window.confirm("Leave free writing? Unsaved drafts in both languages will be lost.")) event.preventDefault();
+  }
+  return <div className="writing-home" onClickCapture={protectDraft}><Header active="free-write" />{languages.map(language =>
     <WritingDesk key={language} language={language} active={language === selectedLanguage} userId={user?.id ?? null} accountLoading={loading} />
-  )}<Footer /></>;
+  )}<Footer /></div>;
 }
 
 function WritingDesk({ userId, accountLoading, language, active }: { userId: string | null; accountLoading: boolean; language: Language; active: boolean }) {
@@ -25,7 +32,8 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
   const id = (name: string) => `${name}-${language}`;
   const [text, setText] = useState("");
   const [promptIndex, setPromptIndex] = useState(0);
-  const [showPrompt, setShowPrompt] = useState(true);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const library = useRef<HTMLDialogElement>(null);
   const prompt = writingPrompts[language][promptIndex];
   const [result, setResult] = useState<{ id: string; language: Language; original: string; review: ParagraphReview } | null>(null);
   const [view, setView] = useState<"changes" | "corrected">("changes");
@@ -146,6 +154,7 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
   function open(entry: SavedParagraph) {
     if (!canReplace()) return;
     if (entry.language !== language || !validateReview(entry.original, entry.review, entry.language)) { setHistoryError("This saved feedback could not be opened. Please try refreshing."); return; }
+    library.current?.close();
     setText(entry.original); setResult({ id: entry.id, language: entry.language, original: entry.original, review: entry.review });
     setSaved(true); setView("changes"); setError(""); setNotice("Opened your saved writing."); editor.current?.focus();
   }
@@ -165,43 +174,52 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
     finally { if (mounted.current && currentUser.current === userId) setDeleting(null); }
   }
 
-  return <main hidden={!active} className="practice-main free-writing-main">
-    <div className="practice-heading"><div><h1>Free writing</h1>
-      <p>Let your thoughts out in {target}. The grammar can wait.</p></div></div>
-    <div className="free-writing-layout">
-      <div className="free-writing-workspace">
-        <section className="exercise-card free-writing-editor" aria-labelledby={id("free-writing-title")}>
-          <h2 id={id("free-writing-title")}>What’s on your mind?</h2>
-          <p>A little {target}, a missing word, an unfinished idea — start anywhere. We’ll help you find the words while keeping your voice.</p>
-          <form onSubmit={event => { event.preventDefault(); void checkWriting(); }}>
-            {showPrompt ? <div className="free-writing-prompt">
-              <div aria-live="polite" aria-atomic="true">
-                <p className="free-writing-prompt-question" lang={tag}>{prompt.question}</p>
-                <p className="free-writing-prompt-translation" lang="en">{prompt.english}</p>
-              </div>
-              <div className="free-writing-prompt-actions">
-                <button type="button" className="free-writing-text-button" onClick={() => setPromptIndex(index => (index + 1) % writingPrompts[language].length)}>
-                  <Shuffle size={15} aria-hidden="true" /> Another question
-                </button>
-                <button type="button" className="free-writing-text-button" onClick={() => setShowPrompt(false)}>Write without a question</button>
-              </div>
-              <p className="free-writing-prompt-note">A starting point, if you need one. Follow the question or go your own way.</p>
-            </div> : <button type="button" className="free-writing-text-button free-writing-prompt-show" onClick={() => setShowPrompt(true)}>Need an idea?</button>}
-            <label htmlFor={id("free-paragraph")} className="answer-label">Your words <span>{language === "chinese" ? "Pinyin, please. Tone marks optional." : "Write as much or as little as you like."}</span></label>
+  return <main data-unsaved={text.trim() && !saved ? true : undefined} hidden={!active} className="practice-main free-writing-main">
+    <div className="practice-heading">
+      <div>
+        <h1 id={id("free-writing-title")}>What’s on your mind?</h1>
+        <p>Write in {target} and get feedback on your own words.</p>
+      </div>
+    </div>
+    <div className="free-writing-workspace">
+      <section className="free-writing-editor" aria-labelledby={id("free-writing-title")}>
+        {showPrompt && <div className="idea-question" aria-live="polite">
+          <div><strong lang={tag}>{prompt.question}</strong><p>{prompt.english}</p></div>
+          <button type="button" aria-label="Dismiss idea" onClick={()=>setShowPrompt(false)}><X size={18}/></button>
+        </div>}
+        <form onSubmit={event => { event.preventDefault(); void checkWriting(); }}>
+          <div className="writing-box">
             <textarea ref={editor} id={id("free-paragraph")} lang={tag} spellCheck={false} autoCorrect="off" autoCapitalize="off"
               value={text} maxLength={paragraphLimit} disabled={busy || saving}
-              placeholder={language === "chinese" ? "wo jintian you hen duo xiangfa…" : "Heute ich habe so viele Gedanken…"}
+              aria-label={"Write in " + target}
+              placeholder={language === "chinese" ? "Write in pinyin, with or without tones…" : "Write anything in German…"}
               onChange={event => { setText(event.target.value); setResult(null); setSaved(false); setError(""); setNotice(""); }}
               onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); void checkWriting(); } }}
               aria-describedby={id("free-writing-help")} />
-            <div className="free-writing-meta" id={id("free-writing-help")}><span>No grades. No right topic. Just your ideas.</span><span>{text.length.toLocaleString()} / 6,000</span></div>
-            <div className="free-writing-actions">
-              <button type="button" className="button secondary" onClick={startNew} disabled={busy || saving || !text}>New paragraph</button>
-              <button type="submit" className="button primary" disabled={busy || saving || !text.trim()}>
-                {busy ? <LoaderCircle size={18} className="spin" /> : <Sparkles size={18} />}{busy ? "Reading your words…" : "Check with AI"}</button>
+            <div className="writing-tools">
+              <button type="button" onClick={() => library.current?.showModal()}><History size={17}/>My writing</button>
+              {text && <button type="button" onClick={startNew} disabled={busy || saving}>New</button>}
+              <button className="writing-submit" type="submit" disabled={busy || saving || !text.trim()}>
+                {busy ? <><LoaderCircle size={16} className="spin"/>Checking…</> : <>Check with AI <ArrowUp size={17}/></>}
+              </button>
             </div>
-            <p className="free-writing-privacy">Checking sends your text to our AI language coach. Your original stays unchanged.</p>
-          </form>
+          </div>
+          <div className="writing-info" id={id("free-writing-help")}>
+            {text && <><span>Only checking sends your text to AI.</span><span>{text.length.toLocaleString()} / 6,000</span></>}
+          </div>
+          <div className="writing-ideas" aria-label="Optional writing ideas" role="group">
+            {([
+              [Sun, "My day", 0], [Heart, "Someone special", 9],
+              [Plane, "Dream trip", 8], [Lightbulb, "A new idea", 6], [Shuffle, "Surprise me", -1]
+            ] as const).map(([Icon, label, index]) =>
+              <button type="button" key={label} aria-pressed={showPrompt && index === promptIndex} onClick={()=>{
+                const count = writingPrompts[language].length;
+                setPromptIndex(index < 0 ? (promptIndex + 1 + Math.floor(Math.random() * (count - 1))) % count : index);
+                setShowPrompt(true);
+                editor.current?.focus();
+              }}><Icon size={16}/>{label}</button>)}
+          </div>
+        </form>
           {busy && <button className="free-writing-text-button" type="button" onClick={() => { controller.current?.abort(); setBusy(false); }}>Cancel check</button>}
           {error && <p role="alert" className="free-writing-error">{error}</p>}
           <p role="status" className="free-writing-status">{notice}</p>
@@ -232,7 +250,8 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
         </section>}
       </div>
 
-      <aside className="exercise-card free-writing-library" aria-labelledby={id("saved-writing-title")}>
+      <dialog ref={library} className="free-writing-library" aria-labelledby={id("saved-writing-title")}>
+        <button type="button" className="library-close" aria-label="Close my writing" onClick={()=>library.current?.close()}><X size={20}/></button>
         <h2 id={id("saved-writing-title")}>My writing</h2>
         <p>{target} paragraphs</p>
         {accountLoading ? <p role="status">Loading your account…</p> : !userId ? <>
@@ -254,7 +273,13 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
             <button type="button" disabled={historyLoading || !hasMore} onClick={() => setPage(p => p + 1)}>Older</button>
           </div>}
         </>}
-      </aside>
-    </div>
+      </dialog>
+      {!text && <section className="writing-explore">
+        <h2>More ways to practice</h2>
+        <Link href="/lessons"><span>Explore lessons <ArrowUpRight size={20}/></span>
+          <Image src="/illustrations/topic-food.webp" width={768} height={512} alt=""/></Link>
+        <Link href="/speak"><span>Start a conversation <ArrowUpRight size={20}/></span>
+          <Image src="/illustrations/topic-everyday.webp" width={768} height={512} alt=""/></Link>
+      </section>}
   </main>;
 }

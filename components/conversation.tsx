@@ -13,13 +13,14 @@ import {
   VolumeX,
   Waves,
 } from "lucide-react";
+import { scenes } from "@/lib/scenes";
 import { Header, Footer } from "./header";
 import { GuestSaveNotice } from "./guest-save-notice";
 import { PracticeSettings } from "./settings";
 import { useLanguage } from "./language-provider";
 import { FeedbackCard, Words, speak } from "./feedback";
 import {
-  defaults,
+  defaults, topics, levels,
   languageNames,
   languageTag,
   Message,
@@ -50,10 +51,23 @@ type SpeechWindow = Window & {
   SpeechRecognition?: new () => Recognition;
   webkitSpeechRecognition?: new () => Recognition;
 };
-export function Conversation() {
+export function Conversation({sceneId}: {sceneId?: string}) {
+  const { language } = useLanguage();
+  return <Chat key={sceneId ? language : "free"} sceneId={sceneId}/>;
+}
+
+function Chat({sceneId}: {sceneId?: string}) {
   const { language: selectedLanguage, setLanguage } = useLanguage();
-  const [settings, setSettings] = useState<Settings>(defaults),
-    [messages, setMessages] = useState<Message[]>([]),
+  const [scene, setScene] = useState(() => scenes.find(item => item.id === sceneId));
+  const opening = scene?.turns[0][0];
+  const [settings, setSettings] = useState<Settings>(() => scene ? {
+    ...defaults, language: selectedLanguage,
+    topic: topics[["everyday","travel","food","work","culture","ideas"].indexOf(scene.art)],
+    level: levels[Math.floor(scenes.indexOf(scene) / 6)]
+  } : defaults),
+    [messages, setMessages] = useState<Message[]>(() => opening ? [{
+      role:"assistant", text:opening[selectedLanguage === "german" ? 1 : 2], translation:opening[0]
+    }] : []),
     [text, setText] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -100,7 +114,7 @@ export function Conversation() {
     try {
       const result = await request<Reply>(
         "chat",
-        { settings, messages: next.slice(-30) },
+        { settings, sceneId: scene?.id, messages: next.slice(-30) },
         abort.signal,
       );
       if (abort.signal.aborted) return;
@@ -144,6 +158,7 @@ export function Conversation() {
     setBusy(false);
     setSettings(value);
     setAutoSpeak(false);
+    setScene(undefined);
     setMessages([]);
     setText("");
     setError("");
@@ -199,10 +214,9 @@ export function Conversation() {
       <main className="practice-main">
         <div className="practice-heading">
           <div>
-            <h1>Conversation practice</h1>
+            <h1>{scene?.title ?? "Conversation practice"}</h1>
             <p>
-              Speak or type your own replies. Build confidence one conversation
-              at a time.
+              {scene?.twist ?? "Speak or type your own replies. Build confidence one conversation at a time."}
             </p>
           </div>
           <button

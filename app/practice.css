@@ -1,28 +1,28 @@
-/* Shared practice workspace. At 1440: 224 sidebar + 2 × 40 gutters +
-   1136 canvas. Exercise grid: 248 settings + 24 gap + 864 exercise. */
-body:has(.practice-header) {
-  --ink: #17375e;
-  --muted: #53677e;
-  --blue: #254ab9;
-  --blue-dark: #183a9c;
-  --paper: #f0f6fa;
-  --sky: #e3edf9;
-  --line: #dfe7ef;
-  --app-orange: #ff9b64;
+/* Shared typography and surfaces for practice, account and public pages. */
+body {
+  --ink: #172f55;
+  --muted: #526481;
+  --blue: #284ac2;
+  --blue-dark: #1939a8;
+  --paper: #f5f7fc;
+  --sky: #e5ecff;
+  --line: #dce3f0;
   --app-white: #fff;
-  --app-soft: #e6eef5;
-  --app-radius: 20px;
+  --app-soft: #eaf0fa;
+  --app-radius: 22px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
   background: var(--paper);
   color: var(--ink);
-  font: 14px/1.5 Arial, sans-serif;
+  font: 550 15px/1.5 "Nunito Variable", sans-serif;
   font-variant-numeric: tabular-nums;
 }
-body:has(.practice-header) :is(h1,h2,h3,.logo) { font-family: Arial, sans-serif; }
+body :is(h1,h2,h3,.logo) { font-family: inherit; font-weight: 850; }
+body .logo { font-weight: 1000; }
 .header.practice-header {
   position: fixed; inset: 0 auto 0 0; z-index: 35; width: 224px;
   height: 100svh; max-width: none; margin: 0; padding: 34px 20px 24px;
   display: flex; flex-direction: column; align-items: stretch; gap: 0;
-  background: var(--paper); color: var(--ink); border: 0;
+  background: white; color: var(--ink); border: 0;
   border-right: 1px solid var(--line);
 }
 .header.practice-header .brand-lockup { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding: 0 9px; width: auto; }
@@ -31,10 +31,10 @@ body:has(.practice-header) :is(h1,h2,h3,.logo) { font-family: Arial, sans-serif;
 .header.practice-header .logo-dot { color: var(--blue); }
 .header.practice-header .brand-lockup > span { display: block; border: 0; padding: 0; color: var(--muted); font-size: 12px; }
 .header.practice-header nav { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin-top: 48px; width: 100%; }
-.header.practice-header nav a, .header.practice-header nav a.active { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 12px 15px; font-size: 14px; font-weight: 500; border-radius: 100px; color: var(--muted); background: transparent; }
-.header.practice-header nav a.active { background: var(--app-soft); color: var(--blue); font-weight: 600; }
+.header.practice-header nav a, .header.practice-header nav a.active { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 12px 15px; font-size: 14px; font-weight: 700; border-radius: 15px; color: var(--muted); background: transparent; }
+.header.practice-header nav a.active { background: var(--sky); color: var(--blue); font-weight: 850; }
 .header.practice-header nav a:hover { background: var(--app-soft); color: var(--blue); }
-.header.practice-header nav a > svg { display: block; width: 18px; height: 18px; stroke-width: 1.7; }
+.header.practice-header nav a > svg { display: block; width: 18px; height: 18px; stroke-width: 2; }
 .header.practice-header .header-tools { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: auto; padding: 24px 4px 0; }
 .header.practice-header .header-language { display: flex; width: 100%; min-height: 46px; border: 1px solid var(--line); background: var(--app-white); padding: 12px; }
 .header.practice-header .header-language select { font-size: 13px; padding-left: 39px; padding-right: 27px; color: var(--ink); }
@@ -43,15 +43,19 @@ body:has(.practice-header) :is(h1,h2,h3,.logo) { font-family: Arial, sans-serif;
 .header.practice-header .account-menu summary { color: var(--ink); font-size: 13px; }
 .header.practice-header .account-avatar { background: var(--app-soft); color: var(--blue); border-radius: 100%; }
 .header.practice-header .account-dropdown { top: auto; bottom: calc(100% + 12px); left: 0; right: auto; background: var(--app-white); box-shadow: 0 8px 24px #17375e14; }
-.practice-main { max-width: 1440px; margin: 0 0 0 224px; padding: 42px 40px 40px; min-height: calc(100svh - 100px); }
+.practice-main { max-width: 1260px; margin: 0 0 0 224px; padding: 42px 40px 40px; min-height: calc(100svh - 100px); }
 .practice-heading { margin-bottom: 26px; gap: 24px; align-items: center; }
-.practice-heading h1 { color: var(--ink); font-size: 30px; line-height: 1.2; letter-spacing: -1.2px; margin: 0 0 10px; font-weight: 750; }
-.practice-heading p { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 60ch; }
+.practice-heading h1, .course:not(.play) h1 {
+  font-size:clamp(30px,3vw,39px); line-height:1.15; letter-spacing:-.04em;
+  color:var(--ink); font-weight:900; margin:0;
+}
+.practice-heading h1 {margin-bottom:8px}
+.practice-heading p { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 65ch; }
 .practice-heading .session-count { font-size: 13px; color: var(--muted); }
 .practice-grid { grid-template-columns: 248px minmax(0,1fr); gap: 24px; align-items: start; }
 .practice-main .settings-card { padding: 23px 20px; border: 0; border-radius: var(--app-radius); background: var(--app-soft); box-shadow: none; }
 .practice-main .settings-title { color: var(--ink); gap: 10px; margin-bottom: 24px; }
-.practice-main .settings-title h2 { font: 600 14px Arial, sans-serif; color: var(--ink); }
+.practice-main .settings-title h2 { font-size: 15px; font-weight: 800; color: var(--ink); }
 .practice-main .settings-title > svg { width: 17px; }
 .practice-main .settings-current { color: var(--muted); font-size: 12px; }
 .practice-main .settings-card fieldset { margin-bottom: 24px; }
@@ -73,8 +77,8 @@ body:has(.practice-header) :is(h1,h2,h3,.logo) { font-family: Arial, sans-serif;
 .practice-main .group-progress-caption { color: var(--muted); font-size: 11px; letter-spacing: 0; }
 .practice-main .group-progress progress { height: 3px; accent-color: var(--blue); }
 .practice-main .topic-illustration { box-shadow: none; border: 0; background: transparent; }
-.practice-main .topic-illustration--banner { border: 0; min-height: 114px; padding: 12px 24px; margin: 0 0 20px; border-radius: var(--app-radius); background: #dfeaf6; gap: 18px; box-shadow: none; }
-.practice-main .topic-banner-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: none; background: #d7e5f4; }
+.practice-main .topic-illustration--banner { border: 0; min-height: 114px; padding: 12px 24px; margin: 0 0 20px; border-radius: var(--app-radius); background: #e0defe; gap: 18px; box-shadow: none; }
+.practice-main .topic-banner-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: none; background: #d6d3fc; }
 .practice-main .topic-banner-button img { width: 125px; flex-basis: 125px; height: 86px; object-fit: contain; }
 .practice-main .topic-banner-copy { font-size: 13px; color: var(--muted); }
 .practice-main .topic-banner-copy > strong { font-size: 18px; color: var(--ink); letter-spacing: -.5px; }
@@ -151,8 +155,8 @@ body:has(.practice-header) :is(textarea,input)::placeholder { color: var(--muted
 .practice-main .error-box { font-size: 13px; color: #903e30; }
 .practice-main .hint-box { font-size: 14px; background: #fff0e5; color: var(--ink); border: 0; border-radius: 12px; }
 .practice-main .word-categories { gap: 8px; margin: 24px 0; }
-.practice-main .word-categories button { border: 0; background: var(--app-soft); color: var(--muted); border-radius: 100px; padding: 11px 18px; font-size: 13px; min-height: 44px; }
-.practice-main .word-categories button[aria-pressed="true"] { background: var(--ink); color: var(--app-white); }
+.practice-main .word-categories button { border: 0; background: white; border: 1px solid var(--line); font-weight: 750; color: var(--ink); border-radius: 100px; padding: 10px 18px; font-size: 13px; min-height: 44px; }
+.practice-main .word-categories button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--app-white); }
 .practice-main .word-lesson { width: 100%; max-width: none; padding: 34px; border: 1px solid var(--line); border-radius: var(--app-radius); background: var(--app-white); box-shadow: none; }
 .practice-main .word-lesson-top { font-size: 13px; color: var(--muted); }
 .practice-main .word-lesson progress { accent-color: var(--blue); height: 5px; margin: 18px 0 28px; }
@@ -187,7 +191,10 @@ body:has(.practice-header) .topic-picker-caption { font-size: 13px; color: var(-
 body:has(.practice-header) .topic-picker-selected { font-size: 12px; color: var(--blue); }
 body:has(.practice-header) .direction-dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; }
 body:has(.practice-header) .direction-options button span { font-size: 13px; color: var(--muted); }
-@media (min-width: 1700px) { .practice-main { margin-inline: auto; padding-left: 264px; max-width: 1600px; } }
+@media (min-width: 1484px) {
+  .practice-main { margin-left:calc(50% - 518px) }
+  body:has(.practice-header) .footer { margin-inline:calc(50% - 478px) calc(50% - 702px) }
+}
 @media (max-width: 1150px) and (min-width: 761px) {
   .header.practice-header { width: 194px; padding-inline: 14px; }
   .practice-main { margin-left: 194px; padding: 32px 24px; }
@@ -216,12 +223,12 @@ body:has(.practice-header) .direction-options button span { font-size: 13px; col
   .header.practice-header .header-sign-in > svg { display: block; }
   .header.practice-header .account-menu-label { display: none; }
   .header.practice-header .account-dropdown { top: calc(100% + 12px); bottom: auto; right: 0; left: auto; }
-  .header.practice-header nav { position: fixed; inset: auto 0 0; width: 100%; flex-direction: row; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin: 0; gap: 4px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom,0px)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--paper); box-shadow: none; }
+  .header.practice-header nav { position: fixed; inset: auto 0 0; width: 100%; flex-direction: row; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); margin: 0; gap: 4px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom,0px)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: white; box-shadow: none; }
   .header.practice-header nav a,.header.practice-header nav a.active { flex-direction: column; justify-content: center; min-height: 54px; padding: 7px 2px; gap: 6px; font-size: 11px; border-radius: 12px; }
   .header.practice-header nav a > svg { width: 20px; height: 20px; }
   .practice-main { margin: 0; padding: 12px 18px 28px; min-height: auto; }
   .practice-heading { margin-bottom: 16px; gap: 12px; }
-  .practice-heading h1 { font-size: 25px; letter-spacing: -.8px; margin: 0 0 9px; }
+  .practice-heading h1 { font-size: clamp(26px,7vw,30px); margin: 0 0 6px; }
   .practice-heading p { font-size: 14px; }
   .practice-heading:has(.reset-button) { flex-direction: row; align-items: flex-start; }
   .practice-heading .reset-button { min-height: 40px; width: 40px; flex: 0 0 40px; padding: 10px; gap: 0; font-size: 12px; }
@@ -232,7 +239,6 @@ body:has(.practice-header) .direction-options button span { font-size: 13px; col
   .practice-main .guest-save-notice p { font-size: 12px; }
   .practice-main .guest-save-notice > a { font-size: 12px; padding: 8px 0 8px 8px; }
   .practice-main .settings-card { padding: 12px 18px; border-radius: 16px; }
-  .practice-main .settings-card:not([open]) .settings-title { margin-bottom: 0; }
   .practice-main .settings-title { min-height: 28px; }
   .practice-main .level-picker button { min-height: 54px; }
   .practice-main .topic-illustration--banner { min-height: 68px; padding: 8px 16px; gap: 12px; border-radius: 16px; margin-bottom: 16px; }
@@ -290,6 +296,109 @@ body:has(.practice-header) .direction-options button span { font-size: 13px; col
   body:has(.practice-header) .topic-picker-card { padding: 32px 12px 18px; }
   body:has(.practice-header) .topic-picker-selected { font-size: 11px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  body:has(.practice-header) *, body:has(.practice-header) *::before, body:has(.practice-header) *::after { animation: none !important; transition: none !important; }
+
+@media (min-width:761px) and (max-height:680px) {
+  .header.practice-header {overflow-y:auto; padding-block:16px}
+  .header.practice-header nav {margin-top:16px;gap:2px}
+}
+@media (max-width:760px) {
+  .header.practice-header nav {padding-inline:4px;gap:1px}
+  .header.practice-header nav a,.header.practice-header nav a.active {font-size:10px;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:anywhere;justify-content:flex-start}
+  .header.practice-header nav a span {max-width:100%}
+}
+.header.practice-header nav .short-label {display:none}
+@media (max-width: 760px) {
+  .header.practice-header nav .full-label {display:none}
+  .header.practice-header nav .short-label {display:inline}
+  .header.practice-header nav a,.header.practice-header nav a.active {justify-content:center}
+}
+@media (min-width:360px) and (max-width:760px) {
+  .header.practice-header .header-tools .header-language {width:145px}
+}
+@media (max-width:359px) {
+  .header.practice-header {padding-inline:10px;gap:4px}
+  .header.practice-header .header-tools .header-language {width:135px}
+  .header.practice-header .header-tools .header-language select {font-size:12px}
+  .header.practice-header nav a,.header.practice-header nav a.active {font-size:9px}
+}
+
+/* Common controls and account surfaces */
+.practice-main :is(.exercise-card,.conversation-card,.word-lesson,.words-empty,.writing-box),
+.account-card {
+  box-shadow:0 4px 14px #213b7006,0 1px 3px #213b7006;
+}
+.practice-main .writing-box:focus-within {
+  border-color:#7896ed;
+  box-shadow:0 0 0 4px #284ac214;
+}
+.practice-main .button, .writing-tools button {font-weight:800}
+.practice-main .settings-card:not([open]) .settings-title {margin:0}
+.collection-actions {display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.collection-actions .button {margin:0}
+.account-header, .account-header ~ .footer {color:var(--ink);border-color:var(--line)}
+.account-header nav .account-back, .account-header .logo, .account-header ~ .footer .logo,
+.account-story .account-benefits svg {color:var(--blue)}
+.account-header .logo-mark, .account-header ~ .footer .logo-mark {background:var(--blue);color:white;box-shadow:none}
+.account-header .logo-dot, .account-header ~ .footer .logo-dot {color:inherit}
+.account-header .brand-lockup > span, .account-header ~ .footer > span,
+.account-story > p {color:var(--muted);border-color:var(--line)}
+.account-story, .account-story h1 span {color:var(--ink)}
+.account-art > span {box-shadow:none}
+.account-card {background:white;border:1px solid var(--line);border-radius:var(--app-radius);color:var(--ink)}
+.account-card .account-submit {
+  background:var(--blue);color:white;font-size:15px;font-weight:800;
+  border:none;box-shadow:none;border-radius:100px;
+}
+.account-card .account-submit:hover:enabled {background:var(--blue-dark)}
+.account-card .account-guest p {font-size:12px}
+.account-card .account-form input {font-size:16px}
+body :is(a,button,summary,select):focus-visible {
+  outline:3px solid #5476de;
+  outline-offset:3px;
+}
+.header-language:focus-within {box-shadow:0 0 0 3px #5476de}
+@media (max-width:760px) {
+  .practice-main {padding-top:22px}
+  .practice-heading {align-items:flex-start}
+  .practice-main .course:not(.play) h1 {font-size:clamp(26px,7vw,30px)}
+  .practice-heading .button.secondary {min-height:40px;padding:8px 14px;font-size:13px}
+  .header.practice-header {border-bottom:1px solid var(--line)}
+  html:has(.practice-header) {scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+
+/* The navigation stays fixed while new content settles into place. */
+@keyframes fluen-enter {
+  from {opacity:0;translate:0 9px}
+  to {opacity:1;translate:0 0}
+}
+@keyframes fluen-select {
+  from {scale:.8}
+  60% {scale:1.13}
+  to {scale:1}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .practice-main, .account-main, .fluen-landing main {animation:fluen-enter .32s var(--ease)}
+  .practice-header nav a.active svg {animation:fluen-select .38s var(--ease)}
+  .idea-question, .word-result, .word-lesson h2, .account-menu[open] .account-dropdown, .lesson-panel,
+  .practice-main dialog[open] {animation:fluen-enter .24s var(--ease)}
+  .practice-main progress::-webkit-progress-value {transition:width .4s var(--ease)}
+  .practice-main :is(button,.button,summary), .header :is(nav a,.header-sign-in), .account-card button {
+    transition:background-color .18s,color .18s,border-color .18s,box-shadow .24s,
+      transform .26s var(--ease),scale .2s var(--ease);
+  }
+  .practice-main :is(button:enabled,.button):active, .header nav a:active, .account-card button:enabled:active {scale:.97}
+  .practice-main .button svg, .writing-explore svg {transition:translate .26s var(--ease)}
+  .practice-main .button:hover .lucide-arrow-right {translate:3px 0}
+  .writing-explore a:hover svg {translate:2px -2px}
+  @supports (interpolate-size:allow-keywords) {
+    .settings-card::details-content {
+      interpolate-size:allow-keywords;
+      height:0;overflow:clip;
+      transition:height .3s var(--ease),content-visibility .3s allow-discrete;
+    }
+    .settings-card[open]::details-content {height:auto}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body *,body *::before,body *::after {animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }

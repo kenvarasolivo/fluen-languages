@@ -220,6 +220,7 @@ const providerUrl = moduleUrl(`
 `);
 const nextUrl = moduleUrl("export const NextResponse = { json: (data, options) => Response.json(data, options) };");
 const routeUrl = await compile("../app/api/practice/route.ts", {
+  "@/lib/scenes": await compile("../lib/scenes.ts"),
   "@/lib/practice": practiceUrl,
   "@/lib/question-bank": bankUrl,
   "@google/genai": providerUrl,
@@ -325,6 +326,7 @@ const aiStubUrl = moduleUrl(`
   }
 `);
 const aiRouteUrl = await compile("../app/api/practice/route.ts", {
+  "@/lib/scenes": await compile("../lib/scenes.ts"),
   "@/lib/practice": practiceUrl,
   "@/lib/question-bank": bankUrl,
   "@google/genai": aiStubUrl,
@@ -390,9 +392,10 @@ globalThis.fluenTestResult = {
 };
 const chatResponse = await aiPOST(new Request("http://localhost/api/practice", {
   method: "POST", body: JSON.stringify({ action: "chat", settings: chineseSettings,
-    messages: [{ role: "user", text: "wo xihuan he cha" }] }),
+    sceneId: "coffee", messages: [{ role: "user", text: "wo xihuan he cha" }] }),
 }));
 assert.equal(chatResponse.status, 200);
+assert.match(globalThis.fluenTestRequest.contents, /Order something other than coffee/);
 assert.equal((await chatResponse.json()).feedback.vocabulary[0].language, "chinese");
 assert.match(globalThis.fluenTestRequest.contents, /regardless of tone marks or tone numbers/);
 assert.match(globalThis.fluenTestRequest.contents, /every word of your reply/);
@@ -424,3 +427,32 @@ assert.equal(characterResponse.status, 502);
 delete globalThis.fluenTestRequest;
 delete globalThis.fluenTestResult;
 console.log("PASS: AI checks and chat receive pinyin-only, tone-insensitive rules; character output is rejected");
+
+const { scenes, stages } = await import(await compile("../lib/scenes.ts"));
+assert.equal(new Set(scenes.map(s => s.id)).size, stages.length * 6);
+for (const scene of scenes) {
+  assert.equal(scene.turns.length, 3);
+  assert.ok(scene.twist && scene.tip.german && scene.tip.chinese);
+  for (const [cue, reply] of scene.turns) {
+    for (const line of [cue, reply]) {
+      assert.ok(line.every(value => value.trim()));
+      assert.doesNotMatch(line[2], /\p{Script=Han}/u);
+    }
+    const bare = reply[2].normalize("NFD").replace(/\p{M}/gu,"").replace(/[.,!?]/g,"");
+    assert.equal(normalizeAnswer(bare,"chinese"),normalizeAnswer(reply[2],"chinese"));
+  }
+}
+const { schedule } = await import(await compile("../lib/lesson-memory.ts"));
+const start = new Date(2026, 8, 24, 15).getTime();
+let memory = schedule(undefined, true, start);
+assert.equal(memory.due, start + 600000);
+assert.deepEqual(schedule(memory, false, start + 100), memory);
+for (const gap of [1,3,7,14,30,30]) {
+  const expected = new Date(memory.due);
+  expected.setDate(expected.getDate() + gap);
+  expected.setHours(0,0,0,0);
+  memory = schedule(memory, false, memory.due);
+  assert.equal(memory.due, expected.getTime());
+}
+assert.equal(schedule(memory, true, memory.due).level, 0);
+console.log("PASS: lesson content, pinyin, review intervals, early reviews and retry scheduling");
