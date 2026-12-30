@@ -9,7 +9,10 @@ import { PwaRegistration } from "@/components/pwa";
 export const metadata: Metadata = {
   applicationName: "Fluen",
   appleWebApp: { capable: true, title: "Fluen", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    apple: "/icons/apple-touch-icon.png",
+  },
   title: "Fluen — Language in action",
   description:
     "The output-first language learning app. Turn what you know into what you can say through writing, conversation, and clear AI feedback. German and Chinese (pinyin) available now.",

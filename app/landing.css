@@ -10,8 +10,6 @@
 }
 .fluen-landing .header { max-width: none; height: 100px; padding: 0 var(--landing-gutter); color: var(--landing-ink); gap: 40px; border: 0; }
 .fluen-landing .header .logo { color: var(--landing-blue); font-size: 35px; }
-.fluen-landing .header .logo-mark { background: var(--landing-blue); color: var(--landing-white); box-shadow: none; } /* taste-skill-ignore: reset inherited shadow */
-.fluen-landing .logo-dot { color: inherit; }
 .fluen-landing .brand-lockup { margin-right: auto; }
 .fluen-landing .brand-lockup > span { display: none; }
 .fluen-landing .header nav { gap: 32px; font-size: 14px; }
@@ -120,7 +118,6 @@
 @media (max-width: 700px) {
   .fluen-landing .header { height: 72px; padding: 0 var(--landing-gutter); flex-wrap: nowrap; gap: 15px; }
   .fluen-landing .header .logo { font-size: 29px; gap: 8px; }
-  .fluen-landing .header .logo-mark { width: 31px; height: 33px; }
   .fluen-landing .header nav { display: none; }
   .fluen-landing .header .header-tools { display: flex; margin-left: auto; }
   .fluen-landing .header-sign-in { font-size: 14px; }

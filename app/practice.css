@@ -27,8 +27,6 @@ body .logo { font-weight: 1000; }
 }
 .header.practice-header .brand-lockup { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding: 0 9px; width: auto; }
 .header.practice-header .logo { color: var(--blue); font-size: 32px; gap: 9px; letter-spacing: -1.8px; }
-.header.practice-header .logo-mark { width: 33px; height: 35px; color: var(--app-white); background: var(--blue); box-shadow: none; }
-.header.practice-header .logo-dot { color: var(--blue); }
 .header.practice-header .brand-lockup > span { display: block; border: 0; padding: 0; color: var(--muted); font-size: 12px; }
 .header.practice-header nav { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin-top: 48px; width: 100%; }
 .header.practice-header nav a, .header.practice-header nav a.active { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 12px 15px; font-size: 14px; font-weight: 700; border-radius: 15px; color: var(--muted); background: transparent; }
@@ -212,7 +210,6 @@ body:has(.practice-header) .direction-options button span { font-size: 13px; col
   .header.practice-header .brand-lockup { width: auto; padding: 0; }
   .header.practice-header .brand-lockup > span { display: none; }
   .header.practice-header .logo { font-size: 28px; gap: 8px; }
-  .header.practice-header .logo-mark { width: 30px; height: 32px; }
   .header.practice-header .header-tools { margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; gap: 8px; }
   .header.practice-header .header-tools .header-language { width: 118px; min-height: 42px; padding: 10px; }
   .header.practice-header .header-tools .header-language select { font-size: 13px; padding-left: 30px; padding-right: 17px; }
@@ -338,8 +335,6 @@ body:has(.practice-header) .direction-options button span { font-size: 13px; col
 .account-header, .account-header ~ .footer {color:var(--ink);border-color:var(--line)}
 .account-header nav .account-back, .account-header .logo, .account-header ~ .footer .logo,
 .account-story .account-benefits svg {color:var(--blue)}
-.account-header .logo-mark, .account-header ~ .footer .logo-mark {background:var(--blue);color:white;box-shadow:none}
-.account-header .logo-dot, .account-header ~ .footer .logo-dot {color:inherit}
 .account-header .brand-lockup > span, .account-header ~ .footer > span,
 .account-story > p {color:var(--muted);border-color:var(--line)}
 .account-story, .account-story h1 span {color:var(--ink)}

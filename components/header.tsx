@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { Compass, ArrowUpRight, ArrowLeft, AudioLines, TextQuote, PenLine, BookOpen, Bookmark, ChevronDown } from "lucide-react";
 import { languages, languageNames } from "@/lib/practice";
@@ -8,10 +9,8 @@ import { InstallApp } from "./pwa";
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="Fluen home">
-      <span className="logo-mark">
-        <AudioLines size={23} />
-      </span>
-      fluen<span className="logo-dot">.</span>
+      <Image className="logo-mark" src="/icon.svg" width={40} height={40} alt="" unoptimized priority />
+      fluen.
     </Link>
   );
 }

@@ -132,21 +132,9 @@ button svg {
   gap: 10px;
 }
 .logo-mark {
-  width: 36px;
-  height: 38px;
-  background: var(--blue);
-  color: white;
-  border-radius: 12px 15px 12px 15px;
-  display: grid;
-  place-items: center;
-  transform: rotate(-8deg);
-}
-.logo-mark svg {
-  transform: rotate(8deg);
-}
-.logo-dot {
-  color: var(--blue);
-  margin-left: -10px;
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
 }
 .header nav {
   display: flex;
@@ -253,11 +241,6 @@ h2 {
 }
 .footer .logo {
   font-size: 24px;
-}
-.footer .logo-mark {
-  width: 29px;
-  height: 30px;
-  border-radius: 10px;
 }
 .footer > span {
   color: #8a9eab;
@@ -1253,10 +1236,6 @@ h2 {
   .logo {
     font-size: 28px;
   }
-  .logo-mark {
-    width: 31px;
-    height: 33px;
-  }
   .footer {
     padding: 25px 24px;
     flex-wrap: wrap;
@@ -1710,8 +1689,6 @@ h1,h2,h3,.logo { font-family:"Trebuchet MS", "Segoe UI", sans-serif; }
 .brand-lockup { display:flex; align-items:center; gap:18px; }
 .brand-lockup > span { font-size:11px; color:var(--muted); border-left:1px solid var(--line); padding-left:18px; }
 .logo { color:var(--blue); font-size:35px; letter-spacing:-2px; }
-.logo-mark { background:var(--blue); border-radius:13px; width:36px; height:37px; box-shadow:0 3px 0 #2448ac; }
-.logo-dot { color:#ee8d75; }
 .header nav { gap:28px; font-size:12px; }
 .header nav a { min-height:44px; }
 .header nav .nav-cta { padding:12px 19px; background:var(--blue); color:white; border:1px solid var(--blue-dark); border-radius:14px; box-shadow:0 4px 0 #1d3f99; }
@@ -1921,7 +1898,6 @@ h1,h2,h3,.logo { font-family:"Trebuchet MS", "Segoe UI", sans-serif; }
 /* Text and accents on the dominant blue canvas. */
 .header, .footer { color:#fff; border-color:#ffffff35; }
 .header .logo, .footer .logo { color:#fff; }
-.header .logo-mark, .footer .logo-mark { background:#dce9ff; color:#21489f; box-shadow:0 3px 0 #173782; }
 .brand-lockup > span, .footer > span, .footer > span:last-child { color:#e2ebff; border-color:#ffffff35; }
 .header nav a:hover { color:#ffe0b4; }
 .header nav .active { color:#21489f; background:#dce9ff; }
@@ -2483,7 +2459,6 @@ body:has(.topic-picker-dialog[open]) { overflow: hidden; }
 @media (max-width: 360px) {
   .header.practice-header { padding-inline: 12px; }
   .header.practice-header .logo { font-size: 24px; gap: 7px; }
-  .header.practice-header .logo-mark { width: 27px; height: 29px; }
   .header-sign-in > span { display: none; }
   .header-sign-in svg { display: block; }
   .header.practice-header .header-tools .header-language { width: 125px; }
