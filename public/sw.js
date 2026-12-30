@@ -1,5 +1,5 @@
 // Bump this version when changing the offline screen or cached icons.
-const CACHE = "fluen-offline-v3";
+const CACHE = "fluen-offline-v4";
 const OFFLINE = "/offline.html";
 const ASSETS = [OFFLINE, "/icons/icon-192.png", "/icons/icon-512.png",
   "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"];

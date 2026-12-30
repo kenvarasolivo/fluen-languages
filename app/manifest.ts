@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Fluen — Language in action",
     short_name: "Fluen",
     description: "Practice German and Chinese through writing and conversation.",
-    start_url: "/",
+    start_url: "/free-write",
     scope: "/",
     display: "standalone",
     background_color: "#f5f7fc",

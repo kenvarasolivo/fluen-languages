@@ -23,12 +23,12 @@ export function Header({ active, account = false }: { active?: string; account?:
         <span>Language in action.</span>
       </div>
       <nav aria-label="Main navigation">
-        {account ? <Link className="account-back" href="/"><ArrowLeft size={16} /> Back to practice</Link> : active ? (
+        {account ? <Link className="account-back" href="/free-write"><ArrowLeft size={16} /> Back to practice</Link> : active ? (
           <>
             <Link
               aria-current={active === "free-write" ? "page" : undefined}
               className={active === "free-write" ? "active" : ""}
-              href="/"
+              href="/free-write"
             >
               <PenLine size={16} /><span className="full-label">Free writing</span><span className="short-label">Write</span>
             </Link>
@@ -62,7 +62,7 @@ export function Header({ active, account = false }: { active?: string; account?:
           <>
             <a href="#how-it-works">How it works</a>
             <a href="#practice">Ways to practice</a>
-            <Link href="/" className="nav-cta">
+            <Link href="/free-write" className="nav-cta">
               Start practicing <ArrowUpRight size={16} />
             </Link>
           </>
@@ -86,7 +86,7 @@ export function Footer() {
   return (
     <footer className="footer">
       <Logo />
-      <Link href="/about">About Fluen</Link>
+      <Link href="/">About Fluen</Link>
       <span>German and Chinese (pinyin). More languages coming soon.</span>
       <InstallApp />
     </footer>

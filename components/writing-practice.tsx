@@ -177,7 +177,7 @@ export function WritingPractice() {
               {writingEnglish ? `Read a sentence in ${target} and make it your own in English.` : `Your thoughts, in ${target}. One sentence is a good place to start.`}
             </p>
           </div>
-          <Link className="button secondary" href="/">Free writing <ArrowRight size={17} /></Link>
+          <Link className="button secondary" href="/free-write">Free writing <ArrowRight size={17} /></Link>
         </div>
         <GuestSaveNotice />
         <div className="practice-grid">

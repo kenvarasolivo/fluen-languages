@@ -18,7 +18,7 @@ export function FreeWriting() {
   function protectDraft(event: React.MouseEvent<HTMLDivElement>) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
     const link = event.target.closest("a");
-    if (!link || link.target === "_blank" || link.pathname === "/" || !event.currentTarget.querySelector("[data-unsaved]")) return;
+    if (!link || link.target === "_blank" || link.pathname === "/free-write" || !event.currentTarget.querySelector("[data-unsaved]")) return;
     if (!window.confirm("Leave free writing? Unsaved drafts in both languages will be lost.")) event.preventDefault();
   }
   return <div className="writing-home" onClickCapture={protectDraft}><Header active="free-write" />{languages.map(language =>

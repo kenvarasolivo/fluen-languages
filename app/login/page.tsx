@@ -18,10 +18,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [destination, setDestination] = useState("/");
+  const [destination, setDestination] = useState("/free-write");
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("next");
-    if (next && ["/", "/lessons", "/learn-words", "/write", "/free-write", "/speak", "/words"].includes(next)) setDestination(next);
+    if (next && ["/lessons", "/learn-words", "/write", "/free-write", "/speak", "/words"].includes(next)) setDestination(next);
   }, []);
   function changeMode(next: boolean) {
     setSignup(next); setShowPassword(false); setError(""); setNotice("");
