@@ -41,7 +41,7 @@ export const writingPrompts: Record<Language, { question: string; english: strin
   ],
 };
 export type WritingLine = { original: string; corrected: string; explanation: string };
-export type ParagraphReview = { lines: WritingLine[] };
+export type ParagraphReview = { mode?: "translate"; lines: WritingLine[] };
 export type SavedParagraph = {
   id: string; language: Language; original: string; corrected: string; review: ParagraphReview; created_at: string;
 };

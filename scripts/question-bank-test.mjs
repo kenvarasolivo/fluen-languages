@@ -395,6 +395,9 @@ const chatResponse = await aiPOST(new Request("http://localhost/api/practice", {
     sceneId: "coffee", messages: [{ role: "user", text: "wo xihuan he cha" }] }),
 }));
 assert.equal(chatResponse.status, 200);
+assert.match(globalThis.fluenTestRequest.config.systemInstruction, /chat partner/);
+assert.match(globalThis.fluenTestRequest.contents, /one short message/);
+assert.doesNotMatch(globalThis.fluenTestRequest.contents, /ending with a follow-up question/);
 assert.match(globalThis.fluenTestRequest.contents, /Order something other than coffee/);
 assert.equal((await chatResponse.json()).feedback.vocabulary[0].language, "chinese");
 assert.match(globalThis.fluenTestRequest.contents, /regardless of tone marks or tone numbers/);

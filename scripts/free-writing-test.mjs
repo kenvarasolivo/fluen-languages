@@ -69,10 +69,25 @@ route = route.replaceAll('"@google/genai"', JSON.stringify(providerUrl))
 const { POST } = await import(url(route));
 process.env.GEMINI_API_KEY = "test-only";
 const call = body => POST(new Request("http://localhost/api/free-write", { method: "POST", body: JSON.stringify(body) }));
+assert.equal((await call({ paragraph: "hello", mode: "translate" })).status, 400);
+assert.equal((await call({ paragraph: "hello", mode: "unknown", useAI: true })).status, 400);
 assert.equal((await call({ paragraph: " " })).status, 400);
 assert.equal((await call({ paragraph: original })).status, 400);
 assert.equal((await call({ paragraph: "a".repeat(6001), useAI: true })).status, 400);
 assert.equal(calls, 0);
+for (const [language, corrected] of [["german", "Ich vermisse dich."], ["chinese", "Wǒ xiǎng nǐ."]]) {
+  const paragraph = "I miss you.\n";
+  aiResult = { lines: [
+    { original: "I miss you.", corrected, explanation: "A familiar expression." },
+    { original: "", corrected: "", explanation: "" },
+  ] };
+  const response = await call({ language, paragraph, mode: "translate", useAI: true });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ...aiResult, mode: "translate" });
+  assert.match(aiRequest.config.systemInstruction, /Translate the English/);
+  assert.match(aiRequest.config.systemInstruction, language === "chinese" ? /pinyin/ : /German/);
+}
+aiResult = review;
 assert.equal((await POST(new Request("http://localhost/api/free-write", { method: "POST", body: "{" }))).status, 400);
 assert.equal((await call({ paragraph: original, useAI: true })).status, 200);
 for (const language of ["french", null, 42, {}]) {

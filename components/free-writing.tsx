@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, LoaderCircle, Save, Shuffle, ArrowUp, ArrowUpRight, History, X, Sun, Plane, Heart, Lightbulb } from "lucide-react";
+import { Languages, PenLine, Copy, Check, LoaderCircle, Save, Shuffle, ArrowUp, ArrowUpRight, History, X, Sun, Plane, Heart, Lightbulb } from "lucide-react";
 import { Header, Footer } from "./header";
 import { useAccount } from "./account-provider";
 import { useLanguage } from "./language-provider";
@@ -30,12 +30,15 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
   const target = languageNames[language];
   const tag = languageTag(language);
   const id = (name: string) => `${name}-${language}`;
+  const [translating, setTranslating] = useState(false);
   const [text, setText] = useState("");
   const [promptIndex, setPromptIndex] = useState(0);
   const [showPrompt, setShowPrompt] = useState(false);
   const library = useRef<HTMLDialogElement>(null);
   const prompt = writingPrompts[language][promptIndex];
   const [result, setResult] = useState<{ id: string; language: Language; original: string; review: ParagraphReview } | null>(null);
+  const translated = result?.review.mode === "translate";
+  const output = result?.review.lines.map(line => line.corrected).join("\n") ?? "";
   const [view, setView] = useState<"changes" | "corrected">("changes");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -116,14 +119,14 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
     try {
       const response = await fetch("/api/free-write", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paragraph: original, language, useAI: true }), signal: abort.signal,
+        body: JSON.stringify({ paragraph: original, language, useAI: true, mode: translating ? "translate" : "check" }), signal: abort.signal,
       });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(data && typeof data === "object" && "error" in data ? String(data.error) : "Please try again.");
       if (!validateReview(original, data, language)) throw new Error("The feedback was incomplete. Please try again.");
       if (abort.signal.aborted) return;
-      setResult({ id: crypto.randomUUID(), language, original, review: data }); setSaved(false); setView("changes");
-      setNotice("Your feedback is ready. Your original words are kept below.");
+      setResult({ id: crypto.randomUUID(), language, original, review: data }); setSaved(false); setView(translating ? "corrected" : "changes");
+      setNotice(translating ? "Your translation is ready." : "Your feedback is ready. Your original words are kept below.");
     } catch (e) { if (!abort.signal.aborted) setError(e instanceof Error ? e.message : "Please try again."); }
     finally { if (!abort.signal.aborted) setBusy(false); }
   }
@@ -156,7 +159,8 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
     if (entry.language !== language || !validateReview(entry.original, entry.review, entry.language)) { setHistoryError("This saved feedback could not be opened. Please try refreshing."); return; }
     library.current?.close();
     setText(entry.original); setResult({ id: entry.id, language: entry.language, original: entry.original, review: entry.review });
-    setSaved(true); setView("changes"); setError(""); setNotice("Opened your saved writing."); editor.current?.focus();
+    setTranslating(entry.review.mode === "translate");
+    setSaved(true); setView(entry.review.mode === "translate" ? "corrected" : "changes"); setError(""); setNotice("Opened your saved writing."); editor.current?.focus();
   }
   async function remove(entry: SavedParagraph) {
     if (!userId || deleting || !window.confirm("Delete this saved paragraph and its corrected version?")) return;
@@ -178,34 +182,38 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
     <div className="practice-heading">
       <div>
         <h1 id={id("free-writing-title")}>What’s on your mind?</h1>
-        <p>Write in {target} and get feedback on your own words.</p>
+        <p>{translating ? `Start in English. Get a natural ${target} translation with vocabulary notes.` : `Write in ${target}. If a word escapes you, use English for that part.`}</p>
       </div>
     </div>
     <div className="free-writing-workspace">
       <section className="free-writing-editor" aria-labelledby={id("free-writing-title")}>
+        <div className="writing-mode" role="group" aria-label="Writing mode">
+          <button type="button" disabled={busy || saving} aria-pressed={!translating} onClick={() => setTranslating(false)}><PenLine size={17}/>Check writing</button>
+          <button type="button" disabled={busy || saving} aria-pressed={translating} onClick={() => setTranslating(true)}><Languages size={18}/>English → {language === "chinese" ? "Pinyin" : "German"}</button>
+        </div>
         {showPrompt && <div className="idea-question" aria-live="polite">
           <div><strong lang={tag}>{prompt.question}</strong><p>{prompt.english}</p></div>
           <button type="button" aria-label="Dismiss idea" onClick={()=>setShowPrompt(false)}><X size={18}/></button>
         </div>}
         <form onSubmit={event => { event.preventDefault(); void checkWriting(); }}>
           <div className="writing-box">
-            <textarea ref={editor} id={id("free-paragraph")} lang={tag} spellCheck={false} autoCorrect="off" autoCapitalize="off"
+            <textarea ref={editor} id={id("free-paragraph")} lang={translating ? "en" : tag} spellCheck={false} autoCorrect="off" autoCapitalize="off"
               value={text} maxLength={paragraphLimit} disabled={busy || saving}
-              aria-label={"Write in " + target}
-              placeholder={language === "chinese" ? "Write in pinyin, with or without tones…" : "Write anything in German…"}
+              aria-label={translating ? "Write in English" : "Write in " + target}
+              placeholder={translating ? "Type a word, a phrase, or a whole thought in English…" : language === "chinese" ? "Write in pinyin, with or without tones…" : "Write anything in German…"}
               onChange={event => { setText(event.target.value); setResult(null); setSaved(false); setError(""); setNotice(""); }}
               onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); void checkWriting(); } }}
               aria-describedby={id("free-writing-help")} />
             <div className="writing-tools">
-              <button type="button" onClick={() => library.current?.showModal()}><History size={17}/>My writing</button>
+              <button type="button" disabled={busy || saving} onClick={() => library.current?.showModal()}><History size={17}/>My writing</button>
               {text && <button type="button" onClick={startNew} disabled={busy || saving}>New</button>}
               <button className="writing-submit" type="submit" disabled={busy || saving || !text.trim()}>
-                {busy ? <><LoaderCircle size={16} className="spin"/>Checking…</> : <>Check with AI <ArrowUp size={17}/></>}
+                {busy ? <><LoaderCircle size={16} className="spin"/>{translating ? "Translating…" : "Checking…"}</> : <>{translating ? "Translate" : "Check with AI"} <ArrowUp size={17}/></>}
               </button>
             </div>
           </div>
           <div className="writing-info" id={id("free-writing-help")}>
-            {text && <><span>Only checking sends your text to AI.</span><span>{text.length.toLocaleString()} / 6,000</span></>}
+            {text && <><span>Only {translating ? "Translate" : "Check with AI"} sends your text to AI.</span><span>{text.length.toLocaleString()} / 6,000</span></>}
           </div>
           <div className="writing-ideas" aria-label="Optional writing ideas" role="group">
             {([
@@ -220,14 +228,17 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
               }}><Icon size={16}/>{label}</button>)}
           </div>
         </form>
-          {busy && <button className="free-writing-text-button" type="button" onClick={() => { controller.current?.abort(); setBusy(false); }}>Cancel check</button>}
+          {busy && <button className="free-writing-text-button" type="button" onClick={() => { controller.current?.abort(); setBusy(false); }}>Cancel</button>}
           {error && <p role="alert" className="free-writing-error">{error}</p>}
           <p role="status" className="free-writing-status">{notice}</p>
         </section>
 
         {result && <section ref={feedbackPanel} className="exercise-card free-writing-review" aria-labelledby={id("writing-feedback-title")}>
-          <div className="free-writing-review-heading"><div><h2 id={id("writing-feedback-title")}>Your ideas, a little clearer</h2>
-            <p>Same thoughts. A little help with your {target}.</p></div>
+          <div className="free-writing-review-heading"><div><h2 id={id("writing-feedback-title")}>{translated ? `Your ${target} translation` : "Your ideas, a little clearer"}</h2>
+            {translated ? <button className="copy-writing" onClick={async () => {
+              try { await navigator.clipboard.writeText(output); setNotice("Translation copied."); }
+              catch { setError("Select the translation and copy it manually."); }
+            }}><Copy size={15}/> Copy translation</button> : <p>Same thoughts. A little help with your {target}.</p>}</div>
             {userId ? <button type="button" className="button secondary" onClick={() => void save()} disabled={saved || saving || accountLoading}>
               {saving ? <LoaderCircle size={17} className="spin" /> : saved ? <Check size={17} /> : <Save size={17} />}
               {saving ? "Saving…" : saved ? "Saved" : "Save both versions"}</button>
@@ -235,18 +246,18 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
           </div>
           {!userId && <p className="free-writing-save-note">Sign in in a new tab, then return here to save both versions.</p>}
           <div className="free-writing-tabs" role="group" aria-label="Feedback view">
-            <button type="button" aria-pressed={view === "changes"} onClick={() => setView("changes")}>Inline changes</button>
-            <button type="button" aria-pressed={view === "corrected"} onClick={() => setView("corrected")}>Corrected paragraph</button>
+            <button type="button" aria-pressed={view === "changes"} onClick={() => setView("changes")}>{translated ? "Vocabulary notes" : "Inline changes"}</button>
+            <button type="button" aria-pressed={view === "corrected"} onClick={() => setView("corrected")}>{translated ? "Translation" : "Corrected paragraph"}</button>
           </div>
-          {view === "corrected" ? <p className="free-writing-clean" lang={tag}>{result.review.lines.map(line => line.corrected).join("\n")}</p>
-            : <><p className="free-writing-legend"><del>Original wording</del><ins>Suggested wording</ins></p>
+          {view === "corrected" ? <p className="free-writing-clean" lang={tag}>{output}</p>
+            : <>{!translated && <p className="free-writing-legend"><del>Original wording</del><ins>Suggested wording</ins></p>}
               <div className="free-writing-lines">{result.review.lines.map((line, index) => line.original.trim() ?
                 <div className="free-writing-line" key={index}>
-                  <p lang={tag}>{inlineChanges(line.original, line.corrected).map((change, i) => change.kind === "delete" ? <del key={i}>{change.text}</del>
+                  <p lang={tag}>{translated ? line.corrected : inlineChanges(line.original, line.corrected).map((change, i) => change.kind === "delete" ? <del key={i}>{change.text}</del>
                     : change.kind === "insert" ? <ins key={i}>{change.text}</ins> : <span key={i}>{change.text}</span>)}</p>
                   {line.explanation && <p className="free-writing-explanation">{line.explanation}</p>}
                 </div> : <div key={index} className="free-writing-break" aria-hidden="true" />)}</div></>}
-          <details className="free-writing-original"><summary>Your original paragraph</summary><p lang={tag}>{result.original}</p></details>
+          <details className="free-writing-original"><summary>Your original paragraph</summary><p lang={translated ? "en" : tag}>{result.original}</p></details>
         </section>}
       </div>
 
@@ -263,7 +274,7 @@ function WritingDesk({ userId, accountLoading, language, active }: { userId: str
             : entries.length === 0 ? <p>Your saved paragraphs will appear here. Write something, check it, then save both versions.</p>
               : <ul>{entries.map(entry => <li key={entry.id}>
                 <button type="button" className="free-writing-entry" onClick={() => open(entry)} disabled={busy || saving}>
-                  <span lang={languageTag(entry.language)}>{entry.original.slice(0, 90)}{entry.original.length > 90 ? "…" : ""}</span>
+                  <span lang={entry.review.mode === "translate" ? "en" : tag}>{entry.original.slice(0, 90)}{entry.original.length > 90 ? "…" : ""}</span>
                   <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</time>
                 </button>
                 <button type="button" className="free-writing-text-button" disabled={Boolean(deleting) || saving} onClick={() => void remove(entry)} aria-label={`Delete paragraph: ${entry.original.slice(0, 40)}`}>{deleting === entry.id ? "Deleting…" : "Delete"}</button>

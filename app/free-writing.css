@@ -108,3 +108,18 @@
   .writing-tools button {padding:7px;font-size:12px}
   .writing-tools button svg {display:none}
 }
+
+.writing-mode {display:flex;gap:4px;padding:4px;border-radius:28px;background:var(--app-soft);width:fit-content;margin-bottom:16px}
+.writing-mode button,.copy-writing {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 16px;font-weight:800;color:var(--muted);border-radius:24px}
+.writing-mode [aria-pressed=true] {color:var(--blue);background:white;box-shadow:0 2px 6px #19305012}
+.copy-writing {color:var(--blue);padding-inline:0;font-size:14px}
+@media(max-width:480px) {
+  .writing-mode {width:100%}
+  .writing-mode button {flex:1;padding:7px 3px;gap:4px;font-size:13px}
+  .writing-tools {flex-wrap:wrap}
+  .writing-info {gap:12px}
+  .writing-info span:last-child {white-space:nowrap}
+}
+@media(max-width:360px) {
+  .writing-mode svg {display:none}
+}
